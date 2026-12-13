@@ -71,12 +71,16 @@ Edit `variables/dev.yaml` or `variables/qa.yaml` to configure:
 
 After running tests, open `results/report.html` in a browser.
 
-{{#eq reportingTool "allure"}}
+{{#if (eq reportingTool "allure")}}
 ### Allure Reports
+
+Robot Framework writes Allure results only when the Allure listener is attached:
+
 ```bash
-allure serve results/
+robot --listener allure_robotframework:allure-results tests/
+allure serve allure-results
 ```
-{{/eq}}
+{{/if}}
 
 ## 🏷️ Tags
 

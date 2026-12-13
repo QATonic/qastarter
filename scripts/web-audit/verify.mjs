@@ -66,7 +66,8 @@ function plan(project, task = phase) {
   const { language, framework, buildTool } = project.config;
   if (task === 'test') {
     if (['javascript', 'typescript'].includes(language)) return [['tests', framework === 'cypress' ? 'npm test -- --config video=false' : project.config.testingPattern === 'bdd' ? 'npm test' : framework === 'webdriverio' ? 'npm test -- --maxInstances 1' : 'npm test -- --runInBand']];
-    if (language === 'python') return [['tests', framework === 'robotframework' ? '.venv\\Scripts\\python.exe -m robot --variable HEADLESS:True --xunit junit.xml --outputdir results tests' : '.venv\\Scripts\\python.exe -m pytest -q --junitxml=results/junit.xml']];
+    // Robot Framework attaches Allure only through a CLI listener; use the same one the generated CI files pass.
+    if (language === 'python') return [['tests', framework === 'robotframework' ? `.venv\\Scripts\\python.exe -m robot --variable HEADLESS:True --xunit junit.xml --outputdir results ${project.config.reportingTool === 'allure' ? '--listener allure_robotframework:allure-results ' : ''}tests` : '.venv\\Scripts\\python.exe -m pytest -q --junitxml=results/junit.xml']];
     if (language === 'java') return [['tests', buildTool === 'gradle' ? 'gradlew.bat test --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx512m -Pheadless=true' : 'mvn -B test -Dheadless=true']];
     if (language === 'csharp') return [...(framework === 'playwright' ? [['browser', 'pwsh -NoProfile -File bin\\Debug\\net8.0\\playwright.ps1 install chromium']] : []), ['tests', 'dotnet test --no-build --logger "trx;LogFileName=results.trx"']];
     if (language === 'go') return [['tests', 'go test -v ./...']];

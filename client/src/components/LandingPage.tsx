@@ -29,7 +29,7 @@ import { useLocation } from 'wouter';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { validationMatrix, validationLabels } from '@shared/validationMatrix';
 
-const YOUTUBE_VIDEO_ID = 'YYEBwX9oqas';
+const YOUTUBE_VIDEO_ID = 'IJDQUnr4AmY';
 const GITHUB_REPO_URL = 'https://github.com/QATonic/qastarter';
 
 export default function LandingPage() {
@@ -111,7 +111,7 @@ export default function LandingPage() {
       <Dialog open={demoOpen} onOpenChange={setDemoOpen}>
         <DialogContent className="max-w-4xl p-0 overflow-hidden">
           <DialogHeader className="p-4 pb-2">
-            <DialogTitle>QAStarter Demo - Generate a Selenium Java Project</DialogTitle>
+            <DialogTitle>QAStarter Tutorial - Generate a Selenium Java Project</DialogTitle>
           </DialogHeader>
           <div className="aspect-video w-full bg-black">
             {demoOpen && (
@@ -120,7 +120,7 @@ export default function LandingPage() {
                 height="100%"
                 src={`https://www.youtube.com/embed/${YOUTUBE_VIDEO_ID}?origin=${window.location.origin}`}
                 referrerPolicy="origin"
-                title="QAStarter Demo Video"
+                title="QAStarter Tutorial Video"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
                 className="border-0"
@@ -205,7 +205,7 @@ export default function LandingPage() {
                 className="gap-2.5 font-semibold px-8 py-6 text-lg transition-all duration-200 h-auto"
               >
                 <Play className="h-5 w-5" />
-                Watch 60-sec Demo
+                Watch 2-min Tutorial
               </Button>
             </div>
 

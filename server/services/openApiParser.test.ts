@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
-import { validateOpenApiContent } from './openApiParser';
+import { afterAll, describe, expect, it } from 'vitest';
+import { shutdownOpenApiParser, validateOpenApiContent } from './openApiParser';
+
+afterAll(() => shutdownOpenApiParser());
 
 const spec = (ref: string) =>
   JSON.stringify({
@@ -44,6 +46,44 @@ describe('isolated OpenAPI parsing', () => {
   it('terminates parser work at its deadline', async () => {
     await expect(validateOpenApiContent(spec('#/components/schemas/Pet'), 0)).rejects.toThrow(
       'timed out'
+    );
+  });
+
+  it('replaces a worker terminated at its deadline', async () => {
+    await expect(validateOpenApiContent(spec('#/components/schemas/Pet'), 0)).rejects.toThrow(
+      'timed out'
+    );
+    await expect(validateOpenApiContent(spec('#/components/schemas/Pet'))).resolves.toMatchObject({
+      openapi: '3.0.3',
+    });
+  });
+
+  it('reuses warm workers so repeated parses are fast', async () => {
+    await validateOpenApiContent(spec('#/components/schemas/Pet'));
+    const started = performance.now();
+    for (let i = 0; i < 5; i++) {
+      await validateOpenApiContent(spec('#/components/schemas/Pet'));
+    }
+    expect((performance.now() - started) / 5).toBeLessThan(500);
+  });
+
+  it('handles concurrent parses and keeps their results apart', async () => {
+    const titles = Array.from({ length: 8 }, (_, i) => `API ${i}`);
+    const results = await Promise.all(
+      titles.map((title) =>
+        validateOpenApiContent(
+          JSON.stringify({ openapi: '3.0.3', info: { title, version: '1.0.0' }, paths: {} })
+        )
+      )
+    );
+    expect(results.map((api) => api.info.title)).toEqual(titles);
+  });
+
+  it('keeps rejecting bad input after successful parses', async () => {
+    await validateOpenApiContent(spec('#/components/schemas/Pet'));
+    await expect(validateOpenApiContent('openapi: [unclosed')).rejects.toThrow();
+    await expect(validateOpenApiContent(spec('./schema.json'))).rejects.toThrow(
+      'External OpenAPI references'
     );
   });
 });

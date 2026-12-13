@@ -2,13 +2,14 @@ const { LoginPage } = require("../pages/LoginPage");
 
 describe("Login Tests", () => {
 const loginPage = new LoginPage();
-const username = Cypress.env("username");
-const password = Cypress.env("password");
 
 beforeEach(() => { loginPage.visit("/"); });
 
 it("should login successfully with valid credentials", () => {
+// Credentials come from the `env` block of cypress.config (or CYPRESS_* variables).
+cy.env(["username", "password"]).then(({ username, password }) => {
 loginPage.login(username, password);
+});
 loginPage.verifyLoginSuccess();
 });
 

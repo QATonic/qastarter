@@ -101,8 +101,15 @@ await Promise.all(Array.from({ length: concurrency }, async () => {
       }
       console.log(`${step.status.toUpperCase()} ${project.pack} ${label} (${step.seconds}s)`);
       if (step.status !== 'passed' && process.env.WEB_AUDIT_PUBLIC_DEMO === 'true' && project.config.cloudDeviceFarm === 'none' && project.config.baseUrl === 'https://www.saucedemo.com' && project.config.testUsername === 'standard_user' && project.config.testPassword === 'secret_sauce') {
-        const diagnostics = (await fs.readFile(path.join(run, step.log), 'utf8')).split(/\r?\n/)
-          .filter(line => /error|exception|failed|cannot find|not found|executable doesn't exist/i.test(line) && !/password|token|authorization|access.key/i.test(line)).slice(-30);
+        // Matching lines plus two lines of context: the explanation often
+        // follows the line that names the error (e.g. CypressError messages).
+        const lines = (await fs.readFile(path.join(run, step.log), 'utf8')).split(/\r?\n/);
+        const keep = new Set();
+        lines.forEach((line, i) => {
+          if (/error|exception|failed|cannot find|not found|executable doesn't exist/i.test(line)) [i, i + 1, i + 2].forEach(n => keep.add(n));
+        });
+        const diagnostics = [...keep].filter(n => n < lines.length).sort((a, b) => a - b).map(n => lines[n])
+          .filter(line => line.trim() && !/password|token|authorization|access.key/i.test(line)).slice(-40);
         console.log(diagnostics.join('\n'));
         if (step.evidenceIssues) console.log(step.evidenceIssues.join('\n'));
       }

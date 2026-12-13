@@ -1,6 +1,4 @@
-import type { Options } from "@wdio/types";
-
-export const config: Options.Testrunner = {
+export const config: WebdriverIO.Config = {
   runner: "local",
   specs: ["./test/specs/**/*.spec.ts"],
   maxInstances: 5,
@@ -38,7 +36,11 @@ export const config: Options.Testrunner = {
   capabilities: [
     {
       browserName: "chrome",
+      // Use a system Chrome/ChromeDriver when provided (the Docker image sets these);
+      // otherwise WebdriverIO downloads a matching driver automatically.
+      ...(process.env.CHROMEDRIVER_PATH ? { "wdio:chromedriverOptions": { binary: process.env.CHROMEDRIVER_PATH } } : {}),
       "goog:chromeOptions": {
+        ...(process.env.CHROME_BIN ? { binary: process.env.CHROME_BIN } : {}),
         args: ["--no-sandbox", "--disable-dev-shm-usage", ...(process.env.HEADLESS === "true" ? ["--headless=new", "--disable-gpu"] : [])],
       },
     },

@@ -7,9 +7,11 @@ const signIn = (username, password) => {
   cy.get('#login-button').click();
 };
 When('I sign in with the configured credentials', () => {
-  signIn(Cypress.env('username'), Cypress.env('password'));
+  cy.env(['username', 'password']).then(({ username, password }) => signIn(username, password));
 });
-When('I sign in with a locked account', () => { signIn('locked_out_user', Cypress.env('password')); });
+When('I sign in with a locked account', () => {
+  cy.env(['password']).then(({ password }) => signIn('locked_out_user', password));
+});
 When('I sign in with empty credentials', () => { signIn('', ''); });
 Then('I should see the inventory', () => { cy.url().should('include', '/inventory.html'); });
 Then('I should see a login error', () => { cy.get('[data-test="error"]').should('be.visible').and('contain', 'Epic sadface'); });

@@ -9,7 +9,10 @@ const baseUrl = process.env.BASE_URL || "{{string baseUrl "double" "js"}}";
 const username = process.env.TEST_USERNAME || "{{string testUsername "double" "js"}}";
 const password = process.env.TEST_PASSWORD || "{{string testPassword "double" "js"}}";
 Before(async function (this: LoginWorld) {
-  const options = new chrome.Options().addArguments("--no-sandbox", "--disable-dev-shm-usage");
+  // Keep the chrome.Options type: addArguments() is typed as returning the base
+  // chromium.Options, which setChromeOptions() does not accept.
+  const options = new chrome.Options();
+  options.addArguments("--no-sandbox", "--disable-dev-shm-usage");
   if (process.env.HEADLESS !== "false") options.addArguments("--headless=new");
   this.driver = await new Builder().forBrowser("chrome").setChromeOptions(options).build();
 });

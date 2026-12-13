@@ -40,7 +40,11 @@ export const config = {
 {{else}}
   capabilities: [{
     browserName: "chrome",
+    // Use a system Chrome/ChromeDriver when provided (the Docker image sets these);
+    // otherwise WebdriverIO downloads a matching driver automatically.
+    ...(process.env.CHROMEDRIVER_PATH ? { "wdio:chromedriverOptions": { binary: process.env.CHROMEDRIVER_PATH } } : {}),
     "goog:chromeOptions": {
+      ...(process.env.CHROME_BIN ? { binary: process.env.CHROME_BIN } : {}),
       args: (process.env.HEADLESS === "true" || process.argv.includes("--headless"))
         ? ["--headless", "--disable-gpu", "--no-sandbox", "--disable-dev-shm-usage"]
         : []

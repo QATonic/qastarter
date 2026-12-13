@@ -38,3 +38,10 @@ implementation '{{string group "single" "gradle"}}:{{string name "single" "gradl
 test {
     useTestNG()
 }
+
+// These suites exercise live systems whose state Gradle cannot see as task
+// inputs, so always execute them instead of reusing up-to-date or cached results.
+tasks.withType(Test).configureEach {
+    outputs.upToDateWhen { false }
+    outputs.cacheIf { false }
+}

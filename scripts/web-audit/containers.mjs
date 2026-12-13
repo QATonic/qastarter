@@ -57,7 +57,7 @@ for (const project of projects) {
       console.log(`${result.test.status.toUpperCase()} container tests ${project.pack}`);
       const artifacts = path.join(run, 'container-artifacts', project.id);
       await fs.mkdir(artifacts, { recursive: true });
-      for (const directory of ['TestResults', 'reports', 'test-results', 'results', 'allure-results', 'bin/Debug/net8.0/allure-results', 'target/surefire-reports', 'build/test-results', 'test-output']) {
+      for (const directory of ['TestResults', 'reports', 'test-results', 'results', 'allure-results', 'bin/Debug/net8.0/allure-results', 'bin/Debug/net8.0/reports', 'target/surefire-reports', 'build/test-results', 'test-output']) {
         const destination = path.join(artifacts, directory);
         await fs.mkdir(path.dirname(destination), { recursive: true });
         await docker(['cp', `${name}:/app/${directory}`, destination], log, 30_000);
@@ -70,7 +70,8 @@ for (const project of projects) {
     }
   } finally {
     await docker(['rm', '-f', name], log, 30_000);
-    if (result.build?.status !== 'passed' || result.test?.status !== 'passed') {
+    if (result.build?.status !== 'passed' || result.test?.status !== 'passed' ||
+      (result.compose && result.compose.status !== 'passed')) {
       // Logs stay on the runner, so surface the tail where CI output shows it.
       const lines = (await fs.readFile(log, 'utf8').catch(() => '')).trimEnd().split('\n');
       console.log(`--- last 60 lines of ${result.log} ---\n${lines.slice(-60).join('\n')}\n--- end ---`);

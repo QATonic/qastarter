@@ -42,7 +42,9 @@ async function command(project, label, text, timeout = 900_000) {
   }
   env.MAVEN_OPTS = '-Xmx512m';
   const child = process.platform === 'win32'
-    ? spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', text], { cwd: path.join(run, 'projects', project.id), env, windowsHide: true, stdio: ['ignore', log, log] })
+    // shell: true runs `cmd.exe /d /s /c "<text>"` verbatim; passing text as a
+    // plain argument made Node escape embedded quotes into the command.
+    ? spawn(text, { shell: true, cwd: path.join(run, 'projects', project.id), env, windowsHide: true, stdio: ['ignore', log, log] })
     : spawn('/bin/bash', ['-lc', text], { cwd: path.join(run, 'projects', project.id), env, windowsHide: true, stdio: ['ignore', log, log] });
   let timedOut = false;
   const timer = setTimeout(() => {
@@ -73,7 +75,7 @@ function plan(project, task = phase) {
   if (language === 'python') return [['install', 'python -m venv .venv && .venv\\Scripts\\python.exe -m pip install --disable-pip-version-check -r requirements.txt'], ...(framework === 'playwright' ? [['browser', '.venv\\Scripts\\python.exe -m playwright install chromium']] : []), ['collect', framework === 'robotframework' ? '.venv\\Scripts\\python.exe -m robot --dryrun --outputdir results-dryrun tests' : '.venv\\Scripts\\python.exe -m pytest --collect-only -q']];
   if (language === 'java') return [['compile', buildTool === 'gradle' ? 'gradlew.bat testClasses --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx512m' : 'mvn -B -q -DskipTests test-compile']];
   if (language === 'csharp') return [['restore', 'dotnet restore'], ['compile', 'dotnet build --no-restore']];
-  if (language === 'go') return [['install', 'go mod tidy'], ['compile', 'go test ./... -run "^$"'], ['browser', 'go run github.com/playwright-community/playwright-go/cmd/playwright@v0.5101.0 install chromium']];
+  if (language === 'go') return [['install', 'go mod tidy'], ['compile', 'go test ./... -run "^$"'], ['browser', 'go run github.com/mxschmitt/playwright-go/cmd/playwright@v0.6401.0 install chromium']];
   throw new Error(`No runner for ${language}`);
 }
 const queue = eligible.filter(project => !results.has(project.id) || process.env.WEB_AUDIT_RETRY === 'true' || (process.env.WEB_AUDIT_RETRY === 'failed' && results.get(project.id).steps.some(step => step.status !== 'passed')));

@@ -17,6 +17,6 @@ jobs:
       - name: Install dependencies
         run: go mod download
       - name: Install matching Playwright browsers
-        run: go run github.com/playwright-community/playwright-go/cmd/playwright@v0.5101.0 install --with-deps chromium
+        run: go run github.com/mxschmitt/playwright-go/cmd/playwright@v0.6401.0 install --with-deps chromium
       - name: Run tests
         run: go test ./... -v

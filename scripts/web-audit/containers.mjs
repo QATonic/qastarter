@@ -70,6 +70,11 @@ for (const project of projects) {
     }
   } finally {
     await docker(['rm', '-f', name], log, 30_000);
+    if (result.build?.status !== 'passed' || result.test?.status !== 'passed') {
+      // Logs stay on the runner, so surface the tail where CI output shows it.
+      const lines = (await fs.readFile(log, 'utf8').catch(() => '')).trimEnd().split('\n');
+      console.log(`--- last 60 lines of ${result.log} ---\n${lines.slice(-60).join('\n')}\n--- end ---`);
+    }
     result.finishedAt = new Date().toISOString();
     const old = results.findIndex(r => r.id === project.id);
     if (old >= 0) results[old] = result; else results.push(result);

@@ -10,7 +10,7 @@ import (
 	"os"
 {{/if}}
 
-	"github.com/playwright-community/playwright-go"
+	"github.com/mxschmitt/playwright-go"
 )
 
 type Driver struct {
@@ -23,8 +23,8 @@ type Driver struct {
 {{#if (eq cloudDeviceFarm "browserstack")}}
 // Playwright client version — must match the playwright-go version so
 // BrowserStack spins up a compatible remote server. Keep in sync with
-// go.mod (playwright-community/playwright-go pulls this Playwright core).
-const playwrightClientVersion = "1.42.0"
+// go.mod (mxschmitt/playwright-go pulls this Playwright core).
+const playwrightClientVersion = "1.64.1"
 
 // buildBrowserStackWSEndpoint assembles the CDP WebSocket URL that routes
 // all Playwright sessions to BrowserStack's cloud. Credentials come from

@@ -23,10 +23,10 @@ class PlaywrightEnvironment extends BaseEnvironment {
   }
 
   async createContext() {
-    await this.context?.close();
-    this.context = await this.browser.newContext({ viewport: { width: 1920, height: 1080 }, ignoreHTTPSErrors: true });
-    this.global.context = this.context;
-    this.global.page = await this.context.newPage();
+    await this.browserContext?.close();
+    this.browserContext = await this.browser.newContext({ viewport: { width: 1920, height: 1080 }, ignoreHTTPSErrors: true });
+    this.global.context = this.browserContext;
+    this.global.page = await this.browserContext.newPage();
   }
 
   async handleTestEvent(event, state) {
@@ -38,7 +38,7 @@ class PlaywrightEnvironment extends BaseEnvironment {
       const name = event.test.name.replace(/[^a-zA-Z0-9_-]/g, '_');
       await this.global.page.screenshot({ path: path.join(directory, `${name}-${Date.now()}.png`) }).catch(() => {});
     }
-    if (event.name === 'test_done') await this.context?.close();
+    if (event.name === 'test_done') await this.browserContext?.close();
   }
 
   async teardown() {

@@ -8,7 +8,7 @@
     
     <test name="API Tests">
         <packages>
-            <package name="{{escapeXml javaPackage}}.tests"/>
+            <package name="{{escapeXml javaPackage}}.{{#if (eq testingPattern "contract-testing")}}contracts{{else}}tests{{/if}}"/>
         </packages>
     </test>
     

@@ -188,14 +188,6 @@
       "description": "Data-driven tests"
     },
     {
-      "path": "Features/Login.feature",
-      "isTemplate": true,
-      "conditional": {
-        "testingPattern": "bdd"
-      },
-      "description": "Login feature file"
-    },
-    {
       "path": "Features/User.feature",
       "isTemplate": true,
       "conditional": {
@@ -237,6 +229,32 @@
       "conditional": {
         "hasOpenApiEndpoints": true
       }
+    },
+    {
+      "path": ".dockerignore",
+      "isTemplate": false
+    },
+    {
+      "path": "openapi-contracts.json",
+      "isTemplate": true,
+      "conditional": {
+        "hasOpenApiEndpoints": true
+      }
+    },
+    {
+      "path": "Features/AllureFeature.cs",
+      "isTemplate": true,
+      "conditional": {
+        "testingPattern": "bdd",
+        "reportingTool": "allure"
+      }
+    },
+    {
+      "path": "Utils/ExtentReporting.cs",
+      "isTemplate": true,
+      "conditional": {
+        "reportingTool": "extent-reports"
+      }
     }
   ],
   "directories": [
@@ -250,11 +268,11 @@
       "nunit-reports"
     ],
     "cicdTools": [
-      "jenkins",
       "github-actions",
       "gitlab-ci",
       "azure-devops",
-      "circleci"
+      "circleci",
+      "jenkins"
     ],
     "testingPatterns": [
       "bdd"

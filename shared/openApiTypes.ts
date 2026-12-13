@@ -10,6 +10,7 @@ export interface OpenApiParam {
   required: boolean;
   type: string; // simplified — "string", "integer", "boolean", etc.
   description?: string;
+  example?: unknown;
 }
 
 /** Simplified request body info. */
@@ -18,12 +19,14 @@ export interface OpenApiRequestBody {
   /** Flat key-value of property name → type (best-effort from schema). */
   properties: Record<string, string>;
   required: boolean;
+  example?: unknown;
 }
 
 /** Simplified response info. */
 export interface OpenApiResponseInfo {
   statusCode: string; // "200", "201", "404", etc.
   description: string;
+  schema?: Record<string, unknown>;
 }
 
 /** A parsed endpoint ready for template consumption. */

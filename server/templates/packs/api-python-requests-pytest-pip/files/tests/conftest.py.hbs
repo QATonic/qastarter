@@ -1,23 +1,16 @@
-"""
-Pytest fixtures for API tests.
-"""
 import pytest
 from core.api_client import APIClient
 
-
 @pytest.fixture(scope="session")
 def api():
-    """Shared API Client fixture (session-scoped)."""
-    return APIClient()
-
+    with APIClient() as client:
+        yield client
 
 @pytest.fixture
 def clean_client():
-    """A fresh, unauthenticated API client, recreated for each test so auth
-    state set in one test never leaks into the next."""
-    return APIClient()
+    with APIClient() as client:
+        yield client
 
 @pytest.fixture
-def api_client():
-    """Alias for the API client, function-scoped, used by data-driven tests."""
-    return APIClient()
+def api_client(clean_client):
+    return clean_client

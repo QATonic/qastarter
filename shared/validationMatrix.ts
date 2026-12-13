@@ -327,8 +327,8 @@ export const validationMatrix: ValidationMatrix = {
     'requests-python': ['allure', 'pytest-html', 'pytest-json'],
 
     // API - Supertest
-    'supertest-javascript': ['allure', 'jest-html', 'jest-html-reporter', 'mochawesome'],
-    'supertest-typescript': ['allure', 'jest-html-reporter', 'mochawesome'],
+    'supertest-javascript': ['allure', 'jest-html', 'jest-html-reporter'],
+    'supertest-typescript': ['allure', 'jest-html-reporter'],
 
     // API - RestSharp
     'restsharp-csharp': ['allure', 'extent-reports', 'nunit-reports'],
@@ -373,6 +373,7 @@ export const validationMatrix: ValidationMatrix = {
     espresso: ['jenkins', 'github-actions', 'gitlab-ci', 'azure-devops', 'circleci'],
     xcuitest: ['jenkins', 'github-actions', 'gitlab-ci', 'azure-devops', 'circleci'],
     restassured: ['jenkins', 'github-actions', 'gitlab-ci', 'azure-devops', 'circleci'],
+    resty: ['jenkins', 'github-actions', 'gitlab-ci', 'azure-devops', 'circleci'],
     requests: ['jenkins', 'github-actions', 'gitlab-ci', 'azure-devops', 'circleci'],
     supertest: ['jenkins', 'github-actions', 'gitlab-ci', 'azure-devops', 'circleci'],
     restsharp: ['jenkins', 'github-actions', 'gitlab-ci', 'azure-devops', 'circleci'],
@@ -653,10 +654,10 @@ export class WizardValidator {
     }
     if (
       testingPattern === 'bdd' &&
-      framework === 'playwright' &&
+      ['playwright', 'supertest'].includes(framework) &&
       ['javascript', 'typescript'].includes(language)
     ) {
-      tools = tools.filter((tool) => tool !== 'jest-html');
+      tools = tools.filter((tool) => !['jest-html', 'jest-html-reporter'].includes(tool));
     }
     return tools;
   }

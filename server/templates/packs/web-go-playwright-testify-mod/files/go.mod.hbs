@@ -1,6 +1,6 @@
 module {{projectName}}
 
-go 1.21
+go 1.26.0
 
 require (
 {{#if utilities.faker}}
@@ -9,4 +9,11 @@ require (
 github.com/playwright-community/playwright-go v0.5101.0
 github.com/stretchr/testify v1.8.4
 github.com/sirupsen/logrus v1.9.3
+)
+// Patch transitive dependencies retained by the browser SDK's module graph.
+require (
+    github.com/go-jose/go-jose/v3 v3.0.5 // indirect
+    github.com/yuin/goldmark v1.7.17 // indirect
+    golang.org/x/mod v0.40.0 // indirect
+    golang.org/x/net v0.60.0 // indirect
 )

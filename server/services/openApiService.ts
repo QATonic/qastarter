@@ -23,6 +23,7 @@ import type {
   OpenApiResponseInfo,
 } from '@shared/openApiTypes';
 import { logger } from '../utils/logger';
+import { schemaExample } from '../templates/openApiContracts';
 
 // ── Cache ───────────────────────────────────────────────────────────
 const specCache = new Map<string, { endpoints: OpenApiEndpoint[]; expiresAt: number }>();
@@ -99,8 +100,9 @@ function parseOpenApiSpec(api: OpenAPI.Document): OpenApiEndpoint[] {
           name: param.name,
           in: param.in as OpenApiParam['in'],
           required: param.required ?? false,
-          type: resolveSchemaType(param.schema),
+          type: resolveSchemaType(param.schema || (param as unknown as OpenAPIV3.SchemaObject)),
           description: param.description,
+          example: param.example ?? schemaExample(param.schema || param),
         });
       }
 
@@ -114,6 +116,7 @@ function parseOpenApiSpec(api: OpenAPI.Document): OpenApiEndpoint[] {
             contentType: 'application/json',
             properties: extractProperties(jsonContent.schema),
             required: body.required ?? false,
+            example: jsonContent.example ?? schemaExample(jsonContent.schema),
           };
         } else {
           // Take first content type
@@ -123,9 +126,19 @@ function parseOpenApiSpec(api: OpenAPI.Document): OpenApiEndpoint[] {
               contentType: firstType,
               properties: extractProperties(body.content?.[firstType]?.schema),
               required: body.required ?? false,
+              example: body.content?.[firstType]?.example ?? schemaExample(body.content?.[firstType]?.schema),
             };
           }
         }
+      }
+
+      // Swagger 2 uses body/formData parameters instead of requestBody.
+      if (!requestBody) {
+        const legacy = allParams as unknown as Array<{ in: string; name: string; schema?: OpenAPIV3.SchemaObject; required?: boolean; type?: string }>;
+        const body = legacy.find(param => param.in === 'body');
+        const form = legacy.filter(param => param.in === 'formData');
+        if (body?.schema) requestBody = { contentType: 'application/json', properties: extractProperties(body.schema), required: body.required ?? false, example: schemaExample(body.schema) };
+        else if (form.length) requestBody = { contentType: 'application/x-www-form-urlencoded', properties: Object.fromEntries(form.map(param => [param.name, param.type || 'string'])), required: form.some(param => param.required), example: Object.fromEntries(form.map(param => [param.name, schemaExample(param)])) };
       }
 
       // Responses
@@ -136,6 +149,7 @@ function parseOpenApiSpec(api: OpenAPI.Document): OpenApiEndpoint[] {
           responses.push({
             statusCode,
             description: response.description || '',
+            schema: (response.content?.['application/json']?.schema || (response as unknown as { schema?: Record<string, unknown> }).schema) as Record<string, unknown> | undefined,
           });
         }
       }

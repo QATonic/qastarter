@@ -2,18 +2,33 @@
   "name": "{{string artifactId "double" "json"}}",
   "version": "1.0.0",
   "description": "{{string projectName "double" "json"}} - API Testing with Supertest and TypeScript",
+  "engines": {"node": ">=24"},
   "scripts": {
-    "test": "jest",
+    "test": "{{#if (eq testingPattern "bdd")}}cucumber-js --config cucumber.cjs{{else}}jest{{/if}}", "test:unit": "jest", "test:smoke": "jest --runInBand", "test:coverage": "jest --coverage", "build": "tsc --noEmit",
     "test:watch": "jest --watch"
   },
   "devDependencies": { {{!-- User-picked deps from QAStarter dependency search --}}{{#each userDependencies.npm}}"{{string name "double" "json"}}": "{{string version "double" "json"}}",{{/each}}
     {{#if utilities.faker}}
     "@faker-js/faker": "^{{string toolVersions.fakerJs "double" "json"}}",
     {{/if}}
+    {{#if (eq testingPattern "bdd")}}
+    "@cucumber/cucumber": "^13.3.0",
+    {{#if (eq reportingTool "allure")}}"allure-cucumberjs": "^3.14.0",{{/if}}
+    {{/if}}
+    {{#if (eq testingPattern "contract-testing")}}"@pact-foundation/pact": "^17.1.4",{{/if}}
+    "ajv": "^8.17.1", "ajv-formats": "^3.0.1",
+    "@babel/core": "^7.24.0", "@babel/preset-env": "^7.24.0", "babel-jest": "^29.7.0",
+    {{#if reportingTool}}
+    {{#if (eq reportingTool "allure")}}
+    "allure-jest": "^3.14.0", "jest-environment-node": "^29.7.0",
+    {{else}}
+    "jest-html-reporter": "^4.4.2",
+    {{/if}}
+    {{/if}}
     "@types/jest": "^29.5.0",
     "@types/supertest": "^2.0.0",
     "@types/node": "^20.10.0",
-    "ajv": "^8.12.0",
+    
     "jest": "^29.7.0",
     "supertest": "^6.3.0",
     "ts-jest": "^29.1.0",

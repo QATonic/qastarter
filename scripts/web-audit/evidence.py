@@ -16,6 +16,8 @@ for directory in ('reports', 'results', 'test-results', 'TestResults', 'target',
     if folder.is_dir():
         reports.extend(p for p in folder.rglob('*') if p.is_file())
 reports = list(dict.fromkeys(reports))
+for folder in root.glob('bin/*/net*/allure-results'):
+    reports.extend(p for p in folder.rglob('*') if p.is_file())
 if config.get('testingPattern') == 'bdd' and config['language'] in ('java', 'javascript', 'typescript'):
     cucumber = [p for p in reports if p.name == 'cucumber.json']
     for p in cucumber:

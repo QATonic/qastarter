@@ -1,60 +1,30 @@
-"""
-Pact Provider Verification
-
-Verifies this service against contracts defined by consumers.
-Runs against the actual provider to ensure contract compliance.
-"""
-
+import json
+import os
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
 import pytest
 from pact import Verifier
-import os
 
-
-def test_provider_verification():
-"""Verify the provider against consumer contracts."""
-
-provider_base_url = os.environ.get('PROVIDER_BASE_URL', 'http://localhost:8000')
-pact_dir = os.path.join(os.path.dirname(__file__), '..', '..', 'pacts')
-
-verifier = Verifier(
-provider='UserService',
-provider_base_url=provider_base_url,
-)
-
-# Verify against local pact files
-output, _ = verifier.verify_pacts(
-pact_dir=pact_dir,
-verbose=True,
-enable_pending=False,
-provider_states_setup_url=f'{provider_base_url}/_pact/provider-states',
-)
-
-assert output == 0, "Provider verification failed"
-
-
-def test_provider_verification_with_broker():
-"""Verify the provider against contracts from Pact Broker."""
-
-pact_broker_url = os.environ.get('PACT_BROKER_URL')
-pact_broker_token = os.environ.get('PACT_BROKER_TOKEN')
-provider_base_url = os.environ.get('PROVIDER_BASE_URL', 'http://localhost:8000')
-
-if not pact_broker_url:
-pytest.skip("PACT_BROKER_URL not configured")
-
-verifier = Verifier(
-provider='UserService',
-provider_base_url=provider_base_url,
-)
-
-output, _ = verifier.verify_with_broker(
-broker_url=pact_broker_url,
-broker_token=pact_broker_token,
-publish_version=os.environ.get('GIT_COMMIT', '1.0.0'),
-publish_verification_results=os.environ.get('CI', 'false') == 'true',
-provider_states_setup_url=f'{provider_base_url}/_pact/provider-states',
-enable_pending=True,
-include_wip_pacts_since='2024-01-01',
-)
-
-assert output == 0, "Provider verification against broker failed"
+def test_provider_contract_and_negative_control(user_contract):
+    state={'broken':False}
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.send_header('Content-Type','application/json')
+            self.end_headers()
+            self.wfile.write(json.dumps({'id':1} if state['broken'] else {'id':1,'email':'api@example.com'}).encode())
+        def log_message(self,*args):
+            pass
+    server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
+    worker=Thread(target=server.serve_forever,daemon=True);worker.start()
+    url=os.getenv('PROVIDER_BASE_URL',f'http://127.0.0.1:{server.server_port}')
+    def verify():
+        Verifier('UserProvider').add_source(user_contract).add_transport(url=url).verify()
+    try:
+        verify()
+        if not os.getenv('PROVIDER_BASE_URL'):
+            state['broken']=True
+            with pytest.raises(Exception):
+                verify()
+    finally:
+        server.shutdown();server.server_close();worker.join(timeout=5)

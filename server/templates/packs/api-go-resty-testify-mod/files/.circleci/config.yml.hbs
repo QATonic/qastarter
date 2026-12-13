@@ -1,0 +1,12 @@
+version: 2.1
+jobs:
+  test:
+    docker:
+      - image: golang:1.26-bookworm
+    steps:
+      - checkout
+      - run: "go mod tidy && go test ./... -run \"^$\""
+      - run: "go test -v ./..."
+workflows:
+  tests:
+    jobs: [test]

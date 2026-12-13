@@ -1,110 +1,47 @@
 using RestSharp;
 using {{projectNamespace}}.Config;
-using {{projectNamespace}}.Utils;
+using System.Collections.Concurrent;
+using System.Text;
 
-namespace {{projectNamespace}}.Core
+namespace {{projectNamespace}}.Core;
+
+public sealed class ApiClient : IDisposable
 {
-    /// <summary>
-    /// API Client - HTTP client for REST API testing.
-    /// Target API: {{comment baseUrl}}
-    /// </summary>
-    public class ApiClient
+    private readonly RestClient _client;
+    private readonly ConcurrentDictionary<string,string> _headers = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _authHeaders = new(StringComparer.OrdinalIgnoreCase);
+    public ApiClient(RestClient? client = null)
     {
-        private readonly RestClient _client;
-
-        public ApiClient()
-        {
-            _client = new RestClient(ConfigReader.Instance.BaseUrl);
-            Log.Instance.Info($"API Client initialized: {ConfigReader.Instance.BaseUrl}");
-        }
-
-        public RestResponse Get(string endpoint)
-        {
-            Log.Instance.Info($"GET {endpoint}");
-            var request = new RestRequest(endpoint, Method.Get);
-            var response = _client.Execute(request);
-            Log.Instance.Info($"Response: {(int)response.StatusCode}");
-            return response;
-        }
-
-        public RestResponse Post<T>(string endpoint, T body) where T : class
-        {
-            Log.Instance.Info($"POST {endpoint}");
-            var request = new RestRequest(endpoint, Method.Post);
-            request.AddJsonBody(body);
-            var response = _client.Execute(request);
-            Log.Instance.Info($"Response: {(int)response.StatusCode}");
-            return response;
-        }
-
-        public RestResponse Put<T>(string endpoint, T body) where T : class
-        {
-            Log.Instance.Info($"PUT {endpoint}");
-            var request = new RestRequest(endpoint, Method.Put);
-            request.AddJsonBody(body);
-            var response = _client.Execute(request);
-            Log.Instance.Info($"Response: {(int)response.StatusCode}");
-            return response;
-        }
-
-        public RestResponse Delete(string endpoint)
-        {
-            Log.Instance.Info($"DELETE {endpoint}");
-            var request = new RestRequest(endpoint, Method.Delete);
-            var response = _client.Execute(request);
-            Log.Instance.Info($"Response: {(int)response.StatusCode}");
-            return response;
-        }
-
-        // -------- Auth / header helpers --------
-
-        private readonly System.Collections.Generic.Dictionary<string, string> _defaultHeaders = new();
-
-        public void SetAuthToken(string token)
-        {
-            _defaultHeaders["Authorization"] = $"Bearer {token}";
-        }
-
-        public void SetApiKey(string apiKey, string headerName = "X-API-Key")
-        {
-            _defaultHeaders[headerName] = apiKey;
-        }
-
-        public void SetBasicAuth(string username, string password)
-        {
-            var raw = System.Text.Encoding.UTF8.GetBytes($"{username}:{password}");
-            _defaultHeaders["Authorization"] = $"Basic {System.Convert.ToBase64String(raw)}";
-        }
-
-        public void SetHeader(string name, string value)
-        {
-            _defaultHeaders[name] = value;
-        }
-
-        public void ClearAuth()
-        {
-            _defaultHeaders.Remove("Authorization");
-        }
-
-        public async System.Threading.Tasks.Task<RestResponse<T>> GetAsync<T>(string endpoint)
-        {
-            Log.Instance.Info($"GET(async) {endpoint}");
-            var request = new RestRequest(endpoint, Method.Get);
-            foreach (var h in _defaultHeaders) request.AddHeader(h.Key, h.Value);
-            var response = await _client.ExecuteAsync<T>(request);
-            Log.Instance.Info($"Response: {(int)response.StatusCode}");
-            return response;
-        }
-
-        public async System.Threading.Tasks.Task<RestResponse<T>> PostAsync<T>(string endpoint, object? body = null)
-        {
-            Log.Instance.Info($"POST(async) {endpoint}");
-            var request = new RestRequest(endpoint, Method.Post);
-            foreach (var h in _defaultHeaders) request.AddHeader(h.Key, h.Value);
-            if (body != null) request.AddJsonBody(body);
-            var response = await _client.ExecuteAsync<T>(request);
-            Log.Instance.Info($"Response: {(int)response.StatusCode}");
-            return response;
-        }
+        _client = client ?? new RestClient(new RestClientOptions(ConfigReader.Instance.BaseUrl) { Timeout = TimeSpan.FromSeconds(ConfigReader.Instance.Timeout) });
+        var kind = Environment.GetEnvironmentVariable("AUTH_TYPE") ?? "{{string apiAuthType "double" "cs"}}";
+        var token = Environment.GetEnvironmentVariable("AUTH_TOKEN") ?? "{{string apiAuthToken "double" "cs"}}";
+        if (kind == "bearer" && token.Length > 0) SetAuthToken(token);
+        if (kind == "api-key" && token.Length > 0) SetApiKey(token, Environment.GetEnvironmentVariable("API_KEY_HEADER") ?? "X-API-Key");
+        if (kind == "basic") SetBasicAuth(Environment.GetEnvironmentVariable("AUTH_USERNAME") ?? "", Environment.GetEnvironmentVariable("AUTH_PASSWORD") ?? "");
     }
+    public RestRequest CreateRequest(string endpoint, Method method)
+    {
+        if ((Uri.TryCreate(endpoint, UriKind.Absolute, out var absolute) && (absolute.Scheme == "http" || absolute.Scheme == "https")) || endpoint.StartsWith("//")) throw new ArgumentException("Use a relative endpoint to keep credentials on the configured origin");
+        var request = new RestRequest(endpoint, method);
+        foreach (var header in _headers) request.AddHeader(header.Key, header.Value);
+        return request;
+    }
+    public void SetHeader(string name, string value) => _headers[name] = value;
+    public void SetAuthToken(string token) { _headers["Authorization"] = $"Bearer {token}"; lock (_authHeaders) _authHeaders.Add("Authorization"); }
+    public void SetApiKey(string key, string headerName="X-API-Key") { _headers[headerName] = key; lock (_authHeaders) _authHeaders.Add(headerName); }
+    public void SetBasicAuth(string username, string password) { _headers["Authorization"] = "Basic " + Convert.ToBase64String(Encoding.UTF8.GetBytes(username+":"+password)); lock (_authHeaders) _authHeaders.Add("Authorization"); }
+    public void ClearAuth() { lock (_authHeaders) { foreach (var header in _authHeaders) _headers.TryRemove(header, out _); _authHeaders.Clear(); } }
+    public RestResponse Get(string endpoint) => _client.Execute(CreateRequest(endpoint, Method.Get));
+    public RestResponse Delete(string endpoint) => _client.Execute(CreateRequest(endpoint, Method.Delete));
+    public RestResponse Post<T>(string endpoint, T body) where T:class => _client.Execute(CreateRequest(endpoint, Method.Post).AddJsonBody(body));
+    public RestResponse Put<T>(string endpoint, T body) where T:class => _client.Execute(CreateRequest(endpoint, Method.Put).AddJsonBody(body));
+    public Task<RestResponse> ExecuteAsync(RestRequest request, CancellationToken cancellation=default) => _client.ExecuteAsync(request, cancellation);
+    public Task<RestResponse<T>> GetAsync<T>(string endpoint) => _client.ExecuteAsync<T>(CreateRequest(endpoint, Method.Get));
+    public Task<RestResponse<T>> PostAsync<T>(string endpoint, object? body=null)
+    {
+        var request = CreateRequest(endpoint, Method.Post);
+        if (body != null) request.AddJsonBody(body);
+        return _client.ExecuteAsync<T>(request);
+    }
+    public void Dispose() => _client.Dispose();
 }

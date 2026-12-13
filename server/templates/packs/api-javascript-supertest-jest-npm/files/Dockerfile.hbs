@@ -1,25 +1,7 @@
-# {{projectName}} - API Test Automation with Supertest
-# Dockerfile for running API tests in containers
-
-FROM node:20-slim
-
+FROM node:24-bookworm-slim
 WORKDIR /app
-
-# Copy package files
 COPY package*.json ./
-
-# Install dependencies
-RUN npm ci
-
-# Copy source code
+RUN npm install --no-audit --no-fund
 COPY . .
-
-# Set environment variables
-ENV TEST_ENV=qa
-ENV NODE_ENV=test
-
-# Create directories for test results
-RUN mkdir -p /app/reports /app/coverage
-
-# Default command runs all tests
-ENTRYPOINT ["npm", "test"]
+RUN npm run build --if-present
+CMD ["npm", "test", "--", "--runInBand"]

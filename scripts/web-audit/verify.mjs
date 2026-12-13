@@ -69,11 +69,11 @@ function plan(project, task = phase) {
     if (language === 'csharp') return [...(framework === 'playwright' ? [['browser', 'pwsh -NoProfile -File bin\\Debug\\net8.0\\playwright.ps1 install chromium']] : []), ['tests', 'dotnet test --no-build --logger "trx;LogFileName=results.trx"']];
     if (language === 'go') return [['tests', 'go test -v ./...']];
   }
-  if (['javascript', 'typescript'].includes(language)) return [['install', 'npm install --no-audit --no-fund'], ...(language === 'typescript' ? [['compile', 'npx tsc --noEmit']] : []), ['lint', 'npm run lint --if-present']];
+  if (['javascript', 'typescript'].includes(language)) return [['install', 'npm install --no-audit --no-fund'], ...(language === 'typescript' ? [['compile', 'npx tsc --noEmit']] : []), ...(project.config.utilities?.faker ? [['utilities', `node "${path.resolve('scripts/web-audit/factory-check.mjs')}" . ${language}`]] : []), ['lint', 'npm run lint --if-present']];
   if (language === 'python') return [['install', 'python -m venv .venv && .venv\\Scripts\\python.exe -m pip install --disable-pip-version-check -r requirements.txt'], ...(framework === 'playwright' ? [['browser', '.venv\\Scripts\\python.exe -m playwright install chromium']] : []), ['collect', framework === 'robotframework' ? '.venv\\Scripts\\python.exe -m robot --dryrun --outputdir results-dryrun tests' : '.venv\\Scripts\\python.exe -m pytest --collect-only -q']];
   if (language === 'java') return [['compile', buildTool === 'gradle' ? 'gradlew.bat testClasses --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx512m' : 'mvn -B -q -DskipTests test-compile']];
   if (language === 'csharp') return [['restore', 'dotnet restore'], ['compile', 'dotnet build --no-restore']];
-  if (language === 'go') return [['install', 'go mod tidy'], ['compile', 'go test ./... -run "^$"']];
+  if (language === 'go') return [['install', 'go mod tidy'], ['compile', 'go test ./... -run "^$"'], ['browser', 'go run github.com/playwright-community/playwright-go/cmd/playwright@v0.5101.0 install chromium']];
   throw new Error(`No runner for ${language}`);
 }
 const queue = eligible.filter(project => !results.has(project.id) || process.env.WEB_AUDIT_RETRY === 'true' || (process.env.WEB_AUDIT_RETRY === 'failed' && results.get(project.id).steps.some(step => step.status !== 'passed')));
@@ -98,6 +98,12 @@ await Promise.all(Array.from({ length: concurrency }, async () => {
         }
       }
       console.log(`${step.status.toUpperCase()} ${project.pack} ${label} (${step.seconds}s)`);
+      if (step.status !== 'passed' && process.env.WEB_AUDIT_PUBLIC_DEMO === 'true' && project.config.cloudDeviceFarm === 'none' && project.config.baseUrl === 'https://www.saucedemo.com' && project.config.testUsername === 'standard_user' && project.config.testPassword === 'secret_sauce') {
+        const diagnostics = (await fs.readFile(path.join(run, step.log), 'utf8')).split(/\r?\n/)
+          .filter(line => /error|exception|failed|cannot find|not found|executable doesn't exist/i.test(line) && !/password|token|authorization|access.key/i.test(line)).slice(-30);
+        console.log(diagnostics.join('\n'));
+        if (step.evidenceIssues) console.log(step.evidenceIssues.join('\n'));
+      }
       await fs.writeFile(path.join(run, 'results', `${project.id}-${phase}.json`), JSON.stringify(result, null, 2));
       await persist();
       if (step.status !== 'passed' && ['install', 'restore', 'compile', 'collect', 'browser'].includes(label)) break;

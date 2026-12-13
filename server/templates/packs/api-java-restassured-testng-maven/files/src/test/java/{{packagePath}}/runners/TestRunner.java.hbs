@@ -1,24 +1,10 @@
 package {{javaPackage}}.runners;
-
 import io.cucumber.testng.AbstractTestNGCucumberTests;
 import io.cucumber.testng.CucumberOptions;
-import org.testng.annotations.DataProvider;
-
-@CucumberOptions(
-    features = "src/test/resources/features",
-    glue = {"{{string javaPackage "double" "java"}}.steps"},
-    plugin = {
-        "pretty",
-        "html:target/cucumber-reports/cucumber.html",
-        "json:target/cucumber-reports/cucumber.json"
-    },
-    monochrome = true
-)
-public class TestRunner extends AbstractTestNGCucumberTests {
-
-    @Override
-    @DataProvider(parallel = true)
-    public Object[][] scenarios() {
-        return super.scenarios();
-    }
-}
+import org.testng.annotations.Listeners;
+import {{javaPackage}}.listeners.TestListener;
+@org.testng.annotations.Test(groups="cucumber")
+@Listeners(TestListener.class)
+@CucumberOptions(features = "src/test/resources/features", glue = "{{javaPackage}}.steps",
+    plugin = {"pretty", "json:reports/cucumber.json"{{#if (eq reportingTool "allure")}}, "io.qameta.allure.cucumber7jvm.AllureCucumber7Jvm"{{/if}}})
+public class TestRunner extends AbstractTestNGCucumberTests { }

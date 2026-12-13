@@ -1,30 +1,26 @@
-"""
-Auto-generated API tests from OpenAPI specification.
-Each test validates a single endpoint's basic contract.
-"""
-
+"""Positive OpenAPI contracts. Customize examples in openapi-contracts.json for your test data."""
+import json
+import os
+from pathlib import Path
 import pytest
 import requests
+import jsonschema
+from core.api_client import APIClient
 
-BASE_URL = "{{baseUrl}}"
+CONTRACTS = json.loads((Path(__file__).resolve().parent.parent / 'openapi-contracts.json').read_text(encoding='utf-8'))
 
-
-{{#each openApiEndpoints}}
-def test_{{operationId}}():
-    """{{method}} {{path}} — {{summary}}"""
-    url = f"{BASE_URL}{{path}}"
-{{#if requestBody}}
-    response = requests.{{lowerCase method}}(
-        url,
-        json={},
-        headers={"Content-Type": "{{requestBody.contentType}}"},
-    )
-{{else}}
-    response = requests.{{lowerCase method}}(url)
-{{/if}}
-    assert 200 <= response.status_code < 500, (
-        f"Expected success/client status but got {response.status_code}"
-    )
-
-
-{{/each}}
+@pytest.mark.parametrize('contract', CONTRACTS, ids=lambda item: item['name'])
+def test_openapi_contract(contract):
+    client = APIClient()
+    try:
+        arguments = {'headers': contract['headers']}
+        if contract['body'] is not None:
+            arguments['json' if contract['contentType'] == 'application/json' else 'data'] = contract['body']
+        response = client.request(contract['method'], contract['path'], **arguments)
+        assert response.status_code in contract['expectedStatuses'], f"{contract['name']}: unexpected HTTP {response.status_code}"
+        schema = contract['schemas'].get(str(response.status_code), contract['schemas'].get('2XX'))
+        if schema:
+            assert 'json' in response.headers.get('Content-Type', '').lower()
+            jsonschema.validate(response.json(), schema)
+    finally:
+        client.close()

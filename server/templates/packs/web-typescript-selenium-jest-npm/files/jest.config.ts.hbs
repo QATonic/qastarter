@@ -2,7 +2,7 @@ import type { Config } from 'jest';
 
 const config: Config = {
 preset: 'ts-jest',
-testEnvironment: 'node',
+testEnvironment: '{{#if (eq reportingTool "allure")}}allure-jest/node{{else}}node{{/if}}',
 testMatch: ['**/tests/**/*.test.ts'],
 setupFilesAfterEnv: ['<rootDir>/tests/setup.ts'],
   testTimeout: 60000,
@@ -12,10 +12,7 @@ setupFilesAfterEnv: ['<rootDir>/tests/setup.ts'],
 
 
   reporters: [
-  'default'{{#if (eq reportingTool "allure")}},
-  ['jest-allure', {
-  resultsDir: 'allure-results'
-  }]{{/if}}
+  'default'
   ]
   };
 

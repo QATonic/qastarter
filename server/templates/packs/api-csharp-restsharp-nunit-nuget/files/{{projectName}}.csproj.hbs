@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>{{projectNamespace}}</RootNamespace>
+    <AssemblyName>{{projectNamespace}}</AssemblyName>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
@@ -29,15 +31,19 @@
     <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
 
+    {{#if (eq reportingTool "extent-reports")}}
+    <PackageReference Include="ExtentReports" Version="5.0.0" />
+    {{/if}}
     <!-- Configuration -->
+    <PackageReference Include="System.Text.Json" Version="8.0.6" />
     <PackageReference Include="Microsoft.Extensions.Configuration" Version="8.0.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="8.0.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="8.0.0" />
 
     {{#if (eq reportingTool "allure")}}
     <!-- Allure -->
-    <PackageReference Include="Allure.Net.Commons" Version="2.10.0" />
-    <PackageReference Include="Allure.NUnit" Version="2.10.0" />
+    <PackageReference Include="Allure.Net.Commons" Version="2.15.0" />
+    <PackageReference Include="Allure.NUnit" Version="2.15.0" />
     {{/if}}
     {{#if (eq testingPattern "bdd")}}
     <!-- SpecFlow BDD -->
@@ -47,6 +53,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="openapi-contracts.json"><CopyToOutputDirectory>Always</CopyToOutputDirectory></None>
+    <None Update="Data/**/*"><CopyToOutputDirectory>Always</CopyToOutputDirectory></None>
     <None Update="appsettings.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>

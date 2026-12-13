@@ -1,37 +1,44 @@
 {
-  "name": "{{string artifactId "double" "json"}}",
-  "version": "1.0.0",
-  "type": "module",
-  "description": "WebdriverIO test automation framework with Mocha",
-  "scripts": {
+"name": "{{string artifactId "double" "json"}}",
+"version": "1.0.0",
+"engines": { "node": ">=24" },
+"type": "module",
+"scripts": {
+"test": "{{#if (eq testingPattern "bdd")}}cucumber-js{{else}}wdio run ./wdio.conf.js{{/if}}",
 {{#if (eq testingPattern "bdd")}}
 "test:bdd": "cucumber-js",
 {{/if}}
-    "wdio": "wdio run ./wdio.conf.js",
-    "test": "{{#if (eq testingPattern "bdd")}}cucumber-js{{else}}wdio run ./wdio.conf.js{{/if}}",
-    "lint": "eslint .",
-    "format": "prettier --write ."
-  },
-  "devDependencies": {
+"lint": "eslint .",
+"format": "prettier --write ."
+},
+"devDependencies": {
+"@eslint/js": "^10.0.1",
+"eslint": "^10.13.0",
+{{#each userDependencies.npm}}
+"{{string name "double" "json"}}": "{{string version "double" "json"}}",
+{{/each}}
+{{#if utilities.faker}}
+"@faker-js/faker": "^{{string toolVersions.fakerJs "double" "json"}}",
+{{/if}}
+"@wdio/cli": "^10.0.0",
+"@wdio/local-runner": "^10.0.0",
+"@wdio/mocha-framework": "^10.0.0",
+"@wdio/spec-reporter": "^10.0.0",
+"prettier": "^3.2.4",
 {{#if (eq testingPattern "bdd")}}
 "@cucumber/cucumber": "^11.0.0",
+"webdriverio": "^10.0.0",
 {{#if (eq reportingTool "allure")}}
 "allure-cucumberjs": "^3.0.0",
 {{/if}}
-"webdriverio": "^8.27.0",
 {{/if}}
-"@eslint/js": "^8.57.1",{{!-- User-picked deps from QAStarter dependency search --}}{{#each userDependencies.npm}}"{{string name "double" "json"}}": "{{string version "double" "json"}}",{{/each}}
-    {{#if utilities.faker}}
-    "@faker-js/faker": "^{{string toolVersions.fakerJs "double" "json"}}",
-    {{/if}}
-    "@wdio/cli": "^8.27.0",
-    "@wdio/local-runner": "^8.27.0",
-    "@wdio/mocha-framework": "^8.27.0",
-    "@wdio/spec-reporter": "^8.27.0",
-    "eslint": "^8.56.0",
-    "eslint-plugin-wdio": "^8.24.0",
-    "prettier": "^3.2.4"
-    {{#if (eq reportingTool "allure")}},"@wdio/allure-reporter": "^8.27.0"{{/if}}
-    {{#if (eq cloudDeviceFarm "browserstack")}},"@wdio/browserstack-service": "^8.40.3"{{/if}}
-  }
+{{#if (eq reportingTool "allure")}}
+"@wdio/allure-reporter": "^10.0.0",
+"allure-commandline": "^2.27.0",
+{{/if}}
+{{#if (eq cloudDeviceFarm "browserstack")}}
+"@wdio/browserstack-service": "^10.0.0",
+{{/if}}
+"dotenv": "^16.3.0"
+}
 }

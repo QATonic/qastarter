@@ -38,8 +38,11 @@ describe('OpenAPI generation across delivery channels', () => {
     const streamed = [];
     for await (const file of generator.generateProjectStream(config)) streamed.push(file);
     for (const files of [collected, streamed]) {
-      expect(files.find((file) => file.path === 'tests/test_openapi.py')?.content).toContain(
+      expect(files.find((file) => file.path === 'openapi-contracts.json')?.content).toContain(
         '/review-marker'
+      );
+      expect(files.find((file) => file.path === 'tests/test_openapi.py')?.content).toContain(
+        "response.status_code in contract['expectedStatuses']"
       );
     }
   });

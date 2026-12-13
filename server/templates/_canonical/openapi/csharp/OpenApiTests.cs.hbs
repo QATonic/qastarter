@@ -1,39 +1,47 @@
+using System.Text.Json;
+using Newtonsoft.Json.Linq;
+using Newtonsoft.Json.Schema;
 using NUnit.Framework;
 using RestSharp;
-using System.Threading.Tasks;
+using {{projectNamespace}}.Core;
 
-namespace {{csharpNamespace}}.Tests
-{
-    /// <summary>
-    /// Auto-generated API tests from OpenAPI specification.
-    /// Each test validates a single endpoint's basic contract.
-    /// </summary>
-    [TestFixture]
-    public class OpenApiTests
-    {
-        private RestClient _client;
+namespace {{projectNamespace}}.Tests;
 
-        [SetUp]
-        public void Setup()
-        {
-            _client = new RestClient("{{baseUrl}}");
-        }
-
-{{#each openApiEndpoints}}
-        /// <summary>{{method}} {{path}} — {{summary}}</summary>
-        [Test]
-        public async Task Test_{{operationId}}()
-        {
-            var request = new RestRequest("{{path}}", Method.{{method}});
-{{#if requestBody}}
-            request.AddJsonBody(new { });
+[TestFixture]
+{{#if (eq reportingTool "allure")}}
+[Allure.NUnit.AllureNUnit]
 {{/if}}
-            var response = await _client.ExecuteAsync(request);
+public class OpenApiTests
+{
+    public static IEnumerable<TestCaseData> Contracts()
+    {
+        var file = Path.Combine(AppContext.BaseDirectory, "openapi-contracts.json");
+        using var document = JsonDocument.Parse(File.ReadAllText(file));
+        foreach (var contract in document.RootElement.EnumerateArray())
+            yield return new TestCaseData(contract.Clone()).SetName(contract.GetProperty("name").GetString());
+    }
 
-            Assert.That((int)response.StatusCode, Is.GreaterThanOrEqualTo(200).And.LessThan(500),
-                $"Expected success/client status but got {(int)response.StatusCode}");
+    [TestCaseSource(nameof(Contracts))]
+    public async Task VerifiesDeclaredSuccessResponse(JsonElement contract)
+    {
+        using var client = new ApiClient();
+        var request = client.CreateRequest(contract.GetProperty("path").GetString()!, Enum.Parse<Method>(contract.GetProperty("method").GetString()!, true));
+        foreach (var header in contract.GetProperty("headers").EnumerateObject()) request.AddHeader(header.Name, header.Value.GetString()!);
+        var body = contract.GetProperty("body");
+        if (body.ValueKind != JsonValueKind.Null)
+        {
+            if (contract.GetProperty("contentType").GetString() == "application/x-www-form-urlencoded")
+                foreach (var field in body.EnumerateObject()) request.AddParameter(field.Name, field.Value.ToString());
+            else request.AddStringBody(body.GetRawText(), DataFormat.Json);
         }
-
-{{/each}}
+        var response = await client.ExecuteAsync(request);
+        var statuses = contract.GetProperty("expectedStatuses").EnumerateArray().Select(item => item.GetInt32()).ToArray();
+        Assert.That((int)response.StatusCode, Is.AnyOf(statuses), response.ErrorMessage ?? "Unexpected response status");
+        var schemas = contract.GetProperty("schemas");
+        if (schemas.TryGetProperty(((int)response.StatusCode).ToString(), out var schema) || schemas.TryGetProperty("2XX", out schema))
+        {
+            var valid = JToken.Parse(response.Content!).IsValid(JSchema.Parse(schema.GetRawText()), out IList<string> errors);
+            Assert.That(valid, Is.True, string.Join("; ", errors));
+        }
     }
 }

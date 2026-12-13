@@ -28,9 +28,10 @@
     ]
   },
   "toolVersions": {
-    "node": "18+",
+    "node": "24",
     "webdriverio": "8.24.0",
-    "mocha": "10.2.0"
+    "mocha": "10.2.0",
+    "fakerJs": "10.6.0"
   },
   "files": [
     {

@@ -20,21 +20,30 @@
         <!-- Dependency Versions -->
         <rest-assured.version>5.4.0</rest-assured.version>
         <testng.version>7.8.0</testng.version>
-        <jackson.version>2.16.0</jackson.version>
+        <jackson.version>2.22.3</jackson.version>
         <gson.version>2.10.1</gson.version>
         <extent-reports.version>5.1.1</extent-reports.version>
         <allure.version>2.25.0</allure.version>
         <aspectj.version>1.9.21</aspectj.version>
         <cucumber.version>7.15.0</cucumber.version>
-        <log4j.version>2.22.0</log4j.version>
-        <commons-lang3.version>3.14.0</commons-lang3.version>
+        <log4j.version>2.26.1</log4j.version>
+        <commons-lang3.version>3.18.0</commons-lang3.version>
         <json-path.version>2.9.0</json-path.version>
         <hamcrest.version>2.2</hamcrest.version>
         <maven-surefire.version>3.2.3</maven-surefire.version>
         <maven-compiler.version>3.12.1</maven-compiler.version>
     </properties>
 
+    <dependencyManagement><dependencies>
+        <dependency><groupId>com.fasterxml.jackson</groupId><artifactId>jackson-bom</artifactId><version>2.22.3</version><type>pom</type><scope>import</scope></dependency>
+    </dependencies></dependencyManagement>
     <dependencies>
+        <dependency><groupId>net.minidev</groupId><artifactId>json-smart</artifactId><version>2.6.0</version></dependency>
+        <dependency><groupId>org.mozilla</groupId><artifactId>rhino</artifactId><version>1.9.1</version></dependency>
+        {{#if (eq testingPattern "contract-testing")}}
+        <dependency><groupId>au.com.dius.pact</groupId><artifactId>consumer</artifactId><version>4.6.21</version><scope>test</scope></dependency>
+        <dependency><groupId>au.com.dius.pact</groupId><artifactId>provider</artifactId><version>4.6.21</version><scope>test</scope></dependency>
+        {{/if}}
         <!-- REST Assured for API Testing -->
         <dependency>
             <groupId>io.rest-assured</groupId>
@@ -67,13 +76,11 @@
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
-            <version>${jackson.version}</version>
         </dependency>
 
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-annotations</artifactId>
-            <version>${jackson.version}</version>
         </dependency>
 
         <dependency>
@@ -122,6 +129,9 @@
         {{/if}}
 
         {{#if (eq testingPattern "bdd")}}
+        {{#if (eq reportingTool "allure")}}
+        <dependency><groupId>io.qameta.allure</groupId><artifactId>allure-cucumber7-jvm</artifactId><version>${allure.version}</version></dependency>
+        {{/if}}
         <!-- Cucumber JVM -->
         <dependency>
             <groupId>io.cucumber</groupId>
@@ -181,6 +191,11 @@
 
     <build>
         <plugins>
+            {{#if (eq reportingTool "junit-html")}}
+            <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-report-plugin</artifactId><version>3.5.2</version>
+                <executions><execution><phase>test</phase><goals><goal>report-only</goal></goals></execution></executions>
+            </plugin>
+            {{/if}}
             <!-- Maven Compiler Plugin -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -208,6 +223,7 @@
                         <suiteXmlFile>src/test/resources/testng.xml</suiteXmlFile>
                     </suiteXmlFiles>
                     {{/if}}
+                    <systemPropertyVariables><pact.rootDir>${project.basedir}/pacts</pact.rootDir></systemPropertyVariables>
                     <systemProperties>
                         <property>
                             <name>environment</name>

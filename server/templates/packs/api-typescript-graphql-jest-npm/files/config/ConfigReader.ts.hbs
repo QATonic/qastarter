@@ -5,7 +5,7 @@ import * as dotenv from "dotenv";
 dotenv.config();
 
 export const apiConfig = {
-  baseUrl: process.env.GRAPHQL_URL || "https://spacex-production.up.railway.app/",
+  baseUrl: process.env.GRAPHQL_URL || process.env.BASE_URL || "{{string baseUrl "double" "ts"}}",
   timeout: parseInt(process.env.TIMEOUT || "30") * 1000,
 };
 

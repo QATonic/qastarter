@@ -1,47 +1,37 @@
-/**
- * API Client - HTTP client for REST API testing.
- */
 const request = require("supertest");
 const { apiConfig } = require("../config/ConfigReader");
-const { log } = require("../utils/logger");
 
 class ApiClient {
-  constructor() {
-    this.baseUrl = apiConfig.baseUrl;
-    log.info(`API Client initialized: ${this.baseUrl}`);
+  constructor(baseUrl = apiConfig.baseUrl, timeout = apiConfig.timeout) {
+    this.baseUrl = baseUrl;
+    this.timeout = timeout;
+    if (!Number.isFinite(timeout) || timeout <= 0) throw new Error('TIMEOUT must be positive seconds');
+    this.headers = { 'Content-Type': apiConfig.contentType };
+    this.authHeaders = new Set();
+    const kind = process.env.AUTH_TYPE || '{{string apiAuthType "single" "js"}}';
+    const token = process.env.AUTH_TOKEN || '{{string apiAuthToken "single" "js"}}';
+    if (kind === 'bearer' && token) this.setAuthToken(token);
+    if (kind === 'api-key' && token) this.setApiKey(token, process.env.API_KEY_HEADER || 'X-API-Key');
+    if (kind === 'basic') this.setBasicAuth(process.env.AUTH_USERNAME || '', process.env.AUTH_PASSWORD || '');
   }
-
-  async get(endpoint) {
-    log.info(`GET ${endpoint}`);
-    const response = await request(this.baseUrl).get(endpoint).set("Content-Type", apiConfig.contentType);
-    log.info(`Response: ${response.status}`);
-    return response;
+  setHeader(name, value) { this.headers[name] = value; }
+  setAuthToken(token) { this.headers.Authorization = `Bearer ${token}`; this.authHeaders.add('Authorization'); }
+  setApiKey(key, name = 'X-API-Key') { this.headers[name] = key; this.authHeaders.add(name); }
+  setBasicAuth(username, password) { this.headers.Authorization = 'Basic ' + Buffer.from(`${username}:${password}`).toString('base64'); this.authHeaders.add('Authorization'); }
+  clearAuth() { for (const name of this.authHeaders) delete this.headers[name]; this.authHeaders.clear(); }
+  request(method, endpoint, body, headers = {}) {
+    if (/^(https?:)?\/\//i.test(endpoint)) throw new Error('Use a relative endpoint to keep credentials on the configured origin');
+    const call = request(this.baseUrl)[method](endpoint).set({ ...this.headers, ...headers })
+      .timeout({ response: this.timeout, deadline: this.timeout });
+    if (body !== undefined) call.send(body);
+    return call;
   }
-
-  async post(endpoint, body) {
-    log.info(`POST ${endpoint}`);
-    const response = await request(this.baseUrl).post(endpoint).set("Content-Type", apiConfig.contentType).send(body);
-    log.info(`Response: ${response.status}`);
-    return response;
-  }
-
-  async put(endpoint, body) {
-    log.info(`PUT ${endpoint}`);
-    const response = await request(this.baseUrl).put(endpoint).set("Content-Type", apiConfig.contentType).send(body);
-    log.info(`Response: ${response.status}`);
-    return response;
-  }
-
-  async delete(endpoint) {
-    log.info(`DELETE ${endpoint}`);
-    const response = await request(this.baseUrl).delete(endpoint).set("Content-Type", apiConfig.contentType);
-    log.info(`Response: ${response.status}`);
-    return response;
-  }
+  get(endpoint, headers = {}) { return this.request('get', endpoint, undefined, headers); }
+  post(endpoint, body, headers = {}) { return this.request('post', endpoint, body, headers); }
+  put(endpoint, body) { return this.request('put', endpoint, body); }
+  patch(endpoint, body) { return this.request('patch', endpoint, body); }
+  delete(endpoint) { return this.request('delete', endpoint); }
 }
 
-// Shared instance for tests that want a ready-to-use client.
 const apiClient = new ApiClient();
-
-module.exports = { ApiClient, apiClient };
-module.exports.default = apiClient;
+module.exports = { ApiClient, apiClient, default: apiClient };

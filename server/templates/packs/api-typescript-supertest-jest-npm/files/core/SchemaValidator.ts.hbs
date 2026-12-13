@@ -3,6 +3,7 @@ import { Response } from 'supertest';
 import { logger } from '../utils/logger';
 
 const ajv = new Ajv({ allErrors: true });
+addFormats(ajv);
 
 /**
  * JSON Schema validator for API responses

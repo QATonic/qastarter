@@ -1,17 +1,9 @@
-/**
- * Jest configuration.
- *
- * Uses jest-playwright-preset which:
- *   - spins up Chromium/Firefox/WebKit per jest-playwright.config.js
- *   - exposes `browser`, `context`, `page` as globals inside every test
- *   - handles lifecycle (launch before tests, close after)
- *
- * Reporters are mutually exclusive (picked by QAStarter wizard):
- *   - allure     → jest-allure2-reporter  → run `npm run report` to view
- *   - jest-html  → jest-html-reporter     → test-results/test-report.html
- */
+/** Jest browser lifecycle is owned by playwright-environment.cjs. */
 module.exports = {
-  preset: 'jest-playwright-preset',
+{{#if (eq reportingTool "allure")}}
+  testEnvironmentOptions: { resultsDir: 'allure-results' },
+{{/if}}
+  testEnvironment: '<rootDir>/playwright-environment.cjs',
   testMatch: ['**/tests/**/*.test.ts'],
   setupFilesAfterEnv: ['<rootDir>/tests/setup.ts'],
   transform: {
@@ -29,12 +21,6 @@ module.exports = {
         outputPath: 'test-results/test-report.html',
         includeFailureMsg: true,
       },
-    ],{{/if}}{{#if (eq reportingTool "allure")}}
-    [
-      'jest-allure2-reporter',
-      {
-        resultsDir: 'allure-results',
-      },
-    ],{{/if}}
+    ],{{/if}}{{#if (eq reportingTool "allure")}}{{/if}}
   ],
 };

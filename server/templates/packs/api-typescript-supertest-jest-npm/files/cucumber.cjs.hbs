@@ -1,0 +1,9 @@
+const fs = require('node:fs');
+fs.mkdirSync('reports', { recursive: true });
+module.exports = { default: {
+    paths: ['features/**/*.feature'],
+    require: ['step-definitions/**/*.ts'],
+    requireModule: ['ts-node/register'],
+    format: ['progress', 'json:reports/cucumber.json'{{#if (eq reportingTool "allure")}}, 'allure-cucumberjs/reporter'{{/if}}],
+    formatOptions: { resultsDir: 'allure-results' },
+} };

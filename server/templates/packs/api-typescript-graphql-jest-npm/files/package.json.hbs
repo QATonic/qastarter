@@ -2,10 +2,20 @@
   "name": "{{string artifactId "double" "json"}}",
   "version": "1.0.0",
   "description": "{{string projectName "double" "json"}} - GraphQL API Testing with TypeScript",
-  "scripts": {"test": "jest"},
+  "engines": {"node": ">=24"},
+  "scripts": {"test": "jest", "test:smoke": "jest --runInBand", "test:coverage": "jest --coverage", "build": "tsc --noEmit"},
   "devDependencies": { {{!-- User-picked deps from QAStarter dependency search --}}{{#each userDependencies.npm}}"{{string name "double" "json"}}": "{{string version "double" "json"}}",{{/each}}
     {{#if utilities.faker}}
     "@faker-js/faker": "^{{string toolVersions.fakerJs "double" "json"}}",
+    {{/if}}
+    "ajv": "^8.17.1", "ajv-formats": "^3.0.1",
+    "@babel/core": "^7.24.0", "@babel/preset-env": "^7.24.0", "babel-jest": "^29.7.0",
+    {{#if reportingTool}}
+    {{#if (eq reportingTool "allure")}}
+    "allure-jest": "^3.14.0", "jest-environment-node": "^29.7.0",
+    {{else}}
+    "jest-html-reporter": "^3.10.2",
+    {{/if}}
     {{/if}}
     "@types/jest": "^29.5.0",
     "@types/node": "^20.10.0",

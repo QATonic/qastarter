@@ -1,44 +1,24 @@
 package client
 
 import (
-"{{string projectName "double" "go"}}/utils"
-"github.com/go-resty/resty/v2"
+    "os"
+    "{{string projectName "double" "go"}}/utils"
+    "github.com/go-resty/resty/v2"
 )
-
-type APIClient struct {
-Client *resty.Client
-}
-
+type APIClient struct { Client *resty.Client }
 func NewAPIClient() *APIClient {
-client := resty.New()
-client.SetBaseURL(utils.AppConfig.BaseURL)
-client.SetHeader("Content-Type", "application/json")
-
-// Log requests and responses
-client.OnBeforeRequest(func(c *resty.Client, r *resty.Request) error {
-utils.Log.Infof("Request: %s %s", r.Method, r.URL)
-return nil
-})
-
-client.OnAfterResponse(func(c *resty.Client, r *resty.Response) error {
-utils.Log.Infof("Response Status: %s", r.Status())
-return nil
-})
-
-return &APIClient{
-Client: client,
+    if utils.AppConfig == nil { utils.LoadConfig() }
+    config := utils.AppConfig
+    connection := resty.New().SetBaseURL(config.BaseURL).SetTimeout(config.Timeout).SetHeader("Content-Type", "application/json")
+    switch config.AuthType {
+    case "bearer": if config.AuthToken != "" { connection.SetAuthToken(config.AuthToken) }
+    case "api-key":
+        name := os.Getenv("API_KEY_HEADER"); if name == "" { name = "X-API-Key" }
+        if config.AuthToken != "" { connection.SetHeader(name, config.AuthToken) }
+    case "basic": connection.SetBasicAuth(os.Getenv("AUTH_USERNAME"), os.Getenv("AUTH_PASSWORD"))
+    }
+    return &APIClient{Client: connection}
 }
-}
-
-func (c *APIClient) GetUser(id string) (*resty.Response, error) {
-return c.Client.R().
-SetResult(&map[string]interface{}{}).
-Get("/api/users/" + id)
-}
-
-func (c *APIClient) CreateUser(body interface{}) (*resty.Response, error) {
-return c.Client.R().
-SetBody(body).
-SetResult(&map[string]interface{}{}).
-Post("/api/users")
-}
+func (c *APIClient) GetUser(id string) (*resty.Response, error) { return c.Client.R().Get("/users/"+id) }
+func (c *APIClient) CreateUser(body interface{}) (*resty.Response, error) { return c.Client.R().SetBody(body).Post("/users") }
+func (c *APIClient) Close() { c.Client.GetClient().CloseIdleConnections() }

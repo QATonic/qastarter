@@ -1,6 +1,7 @@
 const { defineConfig } = require("cypress");
 
 module.exports = defineConfig({
+  allowCypressEnv: true,
 {{#if (eq reportingTool "mochawesome")}}
 reporter: 'mochawesome',
 reporterOptions: { reportDir: 'cypress/results', overwrite: false, html: true, json: true },
@@ -26,6 +27,9 @@ username: "{{string testUsername "double" "js"}}",
 password: "{{string testPassword "double" "js"}}"
 },
 async setupNodeEvents(on, config) {
+{{#if (eq reportingTool "allure")}}
+on = require('cypress-on-fix')(on);
+{{/if}}
 {{#if (eq testingPattern "bdd")}}
 const { addCucumberPreprocessorPlugin } = require('@badeball/cypress-cucumber-preprocessor');
 const { createEsbuildPlugin } = require('@badeball/cypress-cucumber-preprocessor/esbuild');
@@ -34,7 +38,7 @@ await addCucumberPreprocessorPlugin(on, config);
 on('file:preprocessor', createBundler({ plugins: [createEsbuildPlugin(config)] }));
 {{/if}}
 {{#if (eq reportingTool "allure")}}
-require('@shelex/cypress-allure-plugin/writer')(on, config);
+require('allure-cypress/reporter').allureCypress(on, config, { resultsDir: 'allure-results' });
 {{/if}}
 return config;
 },

@@ -1,82 +1,36 @@
-using FluentAssertions;
+using System.Net;
 using NUnit.Framework;
-using {{projectNamespace}}.Utils;
+using RestSharp;
+using {{projectNamespace}}.Core;
 
 namespace {{projectNamespace}}.Tests;
-
 [TestFixture]
-[Category("Authentication")]
-public class AuthenticationTests : BaseTest
+{{#if (eq reportingTool "allure")}}[Allure.NUnit.AllureNUnit]{{/if}}
+public class AuthenticationTests
 {
-    [Test]
-    public void SetBearerToken_ShouldAddAuthorizationHeader()
+    private sealed class RecordingHandler : HttpMessageHandler
     {
-        Client.SetAuthToken("test-token-12345");
-
-        // Make a request to verify token is sent
-        var response = Client.GetAsync<object>("/users").Result;
-
-        response.Should().NotBeNull();
+        public string? Authorization;
+        public string? ApiKey;
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+        {
+            Authorization = request.Headers.Authorization?.ToString();
+            ApiKey = request.Headers.TryGetValues("X-API-Key", out var values) ? values.Single() : null;
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{}", System.Text.Encoding.UTF8, "application/json") });
+        }
     }
-
-    [Test]
-    public void ClearAuth_ShouldRemoveAuthorizationHeader()
+    [Test] public async Task AuthenticationIsAppliedAndClearedForBothRequestPaths()
     {
-        Client.SetAuthToken("test-token");
-        Client.ClearAuth();
-
-        // Verify auth is cleared
-        var response = Client.GetAsync<object>("/users").Result;
-        response.Should().NotBeNull();
-    }
-
-    [Test]
-    public void SetApiKey_ShouldAddApiKeyHeader()
-    {
-        Client.SetApiKey("test-api-key-12345");
-
-        var response = Client.GetAsync<object>("/users").Result;
-        response.Should().NotBeNull();
-    }
-
-    [Test]
-    public void SetApiKey_WithCustomHeader_ShouldAddCustomHeader()
-    {
-        Client.SetApiKey("custom-key", "X-Custom-API-Key");
-
-        var response = Client.GetAsync<object>("/users").Result;
-        response.Should().NotBeNull();
-    }
-
-    [Test]
-    public void SetBasicAuth_ShouldAddBasicAuthHeader()
-    {
-        Client.SetBasicAuth("username", "password");
-
-        var response = Client.GetAsync<object>("/users").Result;
-        response.Should().NotBeNull();
-    }
-
-    [Test]
-    public void SetCustomHeader_ShouldAddHeader()
-    {
-        Client.SetHeader("X-Custom-Auth", "custom-value");
-
-        var response = Client.GetAsync<object>("/users").Result;
-        response.Should().NotBeNull();
-    }
-
-    [Test]
-    public void AuthManager_ShouldTrackAuthenticationState()
-    {
-        var authManager = new AuthManager(Client);
-
-        authManager.IsAuthenticated.Should().BeFalse();
-
-        authManager.SetToken("test-token");
-        authManager.IsAuthenticated.Should().BeTrue();
-
-        authManager.ClearAuth();
-        authManager.IsAuthenticated.Should().BeFalse();
+        var handler = new RecordingHandler();
+        using var http = new HttpClient(handler) { BaseAddress = new Uri("http://fixture.example.test") };
+        using var rest = new RestClient(http);
+        using var api = new ApiClient(rest);
+        api.ClearAuth(); api.SetAuthToken("fixture-token"); api.SetApiKey("fixture-key");
+        Assert.That(api.Get("/users").StatusCode, Is.EqualTo(HttpStatusCode.OK));
+        Assert.That(handler.Authorization, Is.EqualTo("Bearer fixture-token"));
+        Assert.That(handler.ApiKey, Is.EqualTo("fixture-key"));
+        api.ClearAuth();
+        await api.GetAsync<object>("/users");
+        Assert.That(handler.Authorization, Is.Null); Assert.That(handler.ApiKey, Is.Null);
     }
 }

@@ -9,6 +9,7 @@ using {{projectNamespace}}.Utils;
 namespace {{projectNamespace}}.Tests
 {
     [TestFixture]
+{{#if (eq reportingTool "allure")}}[Allure.NUnit.AllureNUnit]{{/if}}
     public class UserTests
     {
         private ApiClient _api;
@@ -17,13 +18,16 @@ namespace {{projectNamespace}}.Tests
         [SetUp]
         public void Setup() => _api = new ApiClient();
 
+        [TearDown]
+        public void Cleanup() => _api.Dispose();
+
         [Test, Category("Smoke")]
         public void GetAllUsers_ReturnsSuccess()
         {
             Log.Instance.Step("GET all users");
             var response = _api.Get(UsersEndpoint);
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            var users = JsonSerializer.Deserialize<User[]>(response.Content!);
+            var users = JsonSerializer.Deserialize<User[]>(response.Content!, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
             Assert.That(users?.Length, Is.GreaterThan(0));
         }
 
@@ -33,8 +37,8 @@ namespace {{projectNamespace}}.Tests
             Log.Instance.Step("GET single user by ID");
             var response = _api.Get($"{UsersEndpoint}/1");
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            var user = JsonSerializer.Deserialize<User>(response.Content!);
-            Assert.That(user?.Email, Is.Not.Null);
+            var user = JsonSerializer.Deserialize<User>(response.Content!, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            Assert.That(user?.Email, Is.Not.Null.And.Not.Empty);
         }
 
         [Test, Category("Regression")]

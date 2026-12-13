@@ -1,21 +1,8 @@
-import * as dotenv from "dotenv";
+import * as dotenv from 'dotenv';
 dotenv.config();
-
-const fullHost = process.env.GRPC_HOST || "localhost:50051";
-const [defaultHost, defaultPort] = fullHost.split(":");
-
+const configured = new URL(process.env.BASE_URL || '{{string baseUrl "single" "ts"}}');
 export const apiConfig = {
-  grpcHost: fullHost,
-  timeout: parseInt(process.env.TIMEOUT || "30") * 1000,
-  // Structured accessor used by the sample tests: `config.grpc.host`, `config.grpc.port`
-  grpc: {
-    host: defaultHost || "localhost",
-    port: parseInt(defaultPort || "50051", 10),
-  },
+  grpcHost: process.env.GRPC_HOST || `${configured.hostname}:${configured.port || 50051}`,
+  timeout: Number(process.env.TIMEOUT || 30) * 1000,
 };
-
-// Alias so callers using `import { config } from '../config/ConfigReader'`
-// also work — both names refer to the same object.
 export const config = apiConfig;
-
-console.log(`[Config] gRPC Host: ${apiConfig.grpcHost}`);

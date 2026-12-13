@@ -1,184 +1,61 @@
-/**
-* gRPC API Tests - Sample tests for gRPC service testing.
-*
-* This template uses grpc-js for Node.js gRPC client implementation.
-* Modify the proto files and service details for your specific API.
-*
-* Run: npm test
-*/
-import { log } from "../utils/Logger";
-import { config } from "../config/ConfigReader";
+import * as grpc from '@grpc/grpc-js';
+import * as protoLoader from '@grpc/proto-loader';
+import path from 'node:path';
+import { GrpcClient } from '../core/GrpcClient';
 
-describe("gRPC API Tests", () => {
+const proto = path.join(__dirname, '../protos/user.proto');
+const definition = protoLoader.loadSync(proto, { keepCase: true, longs: String, enums: String, defaults: true, oneofs: true });
+const descriptor = grpc.loadPackageDefinition(definition) as any;
 
-beforeAll(() => {
-log.info("Initializing gRPC test suite");
-});
-
-describe("Connection Tests", () => {
-test("gRPC client configuration is valid", () => {
-log.step("Verify gRPC client configuration");
-
-const grpcHost = config.grpc?.host || "localhost";
-const grpcPort = config.grpc?.port || 50051;
-
-expect(grpcHost).toBeDefined();
-expect(grpcPort).toBeGreaterThan(0);
-expect(grpcPort).toBeLessThan(65536);
-
-log.info(`gRPC config: ${grpcHost}:${grpcPort}`);
-});
-
-test("Proto files are available", () => {
-log.step("Check proto file availability");
-
-const fs = require("fs");
-const path = require("path");
-
-const protosDir = path.join(__dirname, "../protos");
-const protoExists = fs.existsSync(protosDir);
-
-expect(protoExists).toBe(true);
-log.info("Proto files directory exists");
-});
-});
-
-describe("Service Definition Tests", () => {
-test("User service proto is parseable", () => {
-log.step("Parse user.proto");
-
-const protoLoader = require("@grpc/proto-loader");
-const path = require("path");
-
-const protoPath = path.join(__dirname, "../protos/user.proto");
-
-// This will throw if proto is invalid
-const packageDefinition = protoLoader.loadSync(protoPath, {
-keepCase: true,
-longs: String,
-enums: String,
-defaults: true,
-oneofs: true
-});
-
-expect(packageDefinition).toBeDefined();
-log.info("User proto parsed successfully");
-});
-
-test("Common proto is parseable", () => {
-log.step("Parse common.proto");
-
-const protoLoader = require("@grpc/proto-loader");
-const path = require("path");
-
-const protoPath = path.join(__dirname, "../protos/common.proto");
-
-const packageDefinition = protoLoader.loadSync(protoPath, {
-keepCase: true,
-longs: String,
-enums: String,
-defaults: true,
-oneofs: true
-});
-
-expect(packageDefinition).toBeDefined();
-log.info("Common proto parsed successfully");
-});
-});
-
-describe("Mock Service Tests", () => {
-test("Create gRPC request object", () => {
-log.step("Create sample gRPC request");
-
-const getUserRequest = {
-user_id: "test-123",
-include_details: true
-};
-
-expect(getUserRequest.user_id).toBe("test-123");
-expect(getUserRequest.include_details).toBe(true);
-
-log.info(`Request: ${JSON.stringify(getUserRequest)}`);
-});
-
-test("Create gRPC metadata", () => {
-log.step("Create gRPC metadata");
-
-const grpc = require("@grpc/grpc-js");
-const metadata = new grpc.Metadata();
-
-metadata.set("authorization", "Bearer test-token");
-metadata.set("x-request-id", "req-123");
-
-const authHeader = metadata.get("authorization");
-expect(authHeader).toContain("Bearer test-token");
-
-log.info("Metadata created successfully");
-});
-
-test("Simulate unary call response", () => {
-log.step("Simulate unary call response");
-
-// Mock response from a GetUser RPC
-const mockResponse = {
-user: {
-id: "user-123",
-name: "John Doe",
-email: "john@example.com",
-roles: ["admin", "user"]
-},
-status: "SUCCESS"
-};
-
-expect(mockResponse.user).toBeDefined();
-expect(mockResponse.user.id).toBe("user-123");
-expect(mockResponse.user.roles).toContain("admin");
-
-log.info(`User: ${mockResponse.user.name}`);
-});
-});
-
-describe("Error Handling Tests", () => {
-test("Handle gRPC status codes", () => {
-log.step("Test gRPC status code handling");
-
-const grpc = require("@grpc/grpc-js");
-
-// Verify standard status codes are available
-expect(grpc.status.OK).toBe(0);
-expect(grpc.status.CANCELLED).toBe(1);
-expect(grpc.status.UNKNOWN).toBe(2);
-expect(grpc.status.INVALID_ARGUMENT).toBe(3);
-expect(grpc.status.NOT_FOUND).toBe(5);
-expect(grpc.status.UNAUTHENTICATED).toBe(16);
-
-log.info("gRPC status codes verified");
-});
-
-test("Create gRPC error object", () => {
-log.step("Create gRPC error");
-
-const grpc = require("@grpc/grpc-js");
-
-const error = {
-code: grpc.status.NOT_FOUND,
-message: "User not found",
-details: "User with ID 'test-123' does not exist"
-};
-
-expect(error.code).toBe(5);
-expect(error.message).toContain("not found");
-
-log.info(`Error code: ${error.code}, message: ${error.message}`);
-});
-});
-
-describe("Framework Initialization", () => {
-test("Framework initialization is complete", () => {
-log.step("Verify gRPC framework setup");
-
-expect(true).toBe(true);
-log.info("gRPC TypeScript framework is ready for testing!");
-});
-});
+describe('Generated gRPC client against a real in-process service', () => {
+  let server: grpc.Server;
+  let client: GrpcClient;
+  const timers = new Set<NodeJS.Timeout>();
+  beforeAll(async () => {
+    server = new grpc.Server();
+    server.addService(descriptor.user.UserService.service, {
+      getUser(call: grpc.ServerUnaryCall<any, any>, callback: grpc.sendUnaryData<any>) {
+        if (call.request.id === 'missing') return callback({ code: grpc.status.NOT_FOUND, message: 'User not found' });
+        if (call.request.id === 'protected' && !call.metadata.get('authorization').includes('Bearer fixture-token'))
+          return callback({ code: grpc.status.UNAUTHENTICATED, message: 'Authentication required' });
+        const reply = () => callback(null, { id: call.request.id, name: 'API User', email: 'api@example.com' });
+        if (call.request.id === 'slow') timers.add(setTimeout(reply, 1000)); else reply();
+      },
+      createUser(call: grpc.ServerUnaryCall<any, any>, callback: grpc.sendUnaryData<any>) {
+        callback(null, { id: 'new-user', name: call.request.name, email: call.request.email });
+      },
+    });
+    const port = await new Promise<number>((resolve, reject) => server.bindAsync('127.0.0.1:0', grpc.ServerCredentials.createInsecure(), (error, port) => error ? reject(error) : resolve(port)));
+    client = new GrpcClient(proto, 'user', 'UserService', `127.0.0.1:${port}`);
+  });
+  afterAll(async () => {
+    for (const timer of timers) clearTimeout(timer);
+    client?.close();
+    if (server) await new Promise<void>(resolve => server.tryShutdown(() => resolve()));
+  });
+  test('serializes a unary request and response', async () => {
+    const user = await client.unaryCall<{id:string},{id:string;email:string}>('getUser', { id: '1' });
+    expect(user.id).toBe('1'); expect(user.email).toBe('api@example.com');
+  });
+  test('creates a user through the generated client', async () => {
+    const user = await client.unaryCall<object,{id:string;name:string}>('createUser', { name:'API User', email:'api@example.com' });
+    expect(user.id).toBe('new-user'); expect(user.name).toBe('API User');
+  });
+  test('propagates provider errors', async () => {
+    await expect(client.unaryCall('getUser', { id:'missing' })).rejects.toMatchObject({ code: grpc.status.NOT_FOUND });
+  });
+  test('sends metadata and rejects missing authorization', async () => {
+    await expect(client.unaryCall('getUser', { id:'protected' }, { metadata: new grpc.Metadata() })).rejects.toMatchObject({ code: grpc.status.UNAUTHENTICATED });
+    const metadata = new grpc.Metadata(); metadata.set('authorization', 'Bearer fixture-token');
+    await expect(client.unaryCall('getUser', { id:'protected' }, { metadata })).resolves.toMatchObject({ id:'protected' });
+  });
+  test('enforces a deadline', async () => {
+    await expect(client.unaryCall('getUser', { id:'slow' }, { timeout:30 })).rejects.toMatchObject({ code: grpc.status.DEADLINE_EXCEEDED });
+  });
+  test('cancels an in-flight call', async () => {
+    const controller = new AbortController();
+    const call = client.unaryCall('getUser', { id:'slow' }, { signal:controller.signal });
+    controller.abort();
+    await expect(call).rejects.toMatchObject({ code:grpc.status.CANCELLED });
+  });
 });

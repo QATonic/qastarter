@@ -1,4 +1,7 @@
 using NUnit.Framework;
+{{#if (eq reportingTool "allure")}}
+using Allure.NUnit;
+{{/if}}
 using {{projectNamespace}}.Pages;
 using {{projectNamespace}}.Utils;
 using {{projectNamespace}}.Config;
@@ -8,6 +11,9 @@ using Allure.Net.Commons;
 
 namespace {{projectNamespace}}.Tests
 {
+{{#if (eq reportingTool "allure")}}
+[AllureNUnit]
+{{/if}}
 [TestFixture]
 public class LoginTests
 {

@@ -8,7 +8,7 @@
  *   const name  = TestDataFactory.randomFullName();
  */
 
-const { faker } = require('@faker-js/faker');
+import { faker } from '@faker-js/faker';
 
 class TestDataFactory {
   // ── User Data ──────────────────────────────────────────────────
@@ -30,7 +30,7 @@ class TestDataFactory {
   }
 
   static randomUsername() {
-    return faker.internet.userName();
+    return faker.internet.username();
   }
 
   static randomPassword() {
@@ -92,4 +92,4 @@ class TestDataFactory {
   }
 }
 
-module.exports = TestDataFactory;
+export default TestDataFactory;

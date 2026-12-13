@@ -28,7 +28,11 @@ jobs:
         with:
           node-version: '24'
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            cli/package-lock.json
       - run: npm ci
+      - run: npm --prefix cli ci
       - run: npm run check
       - run: npm run lint
       - run: npm run test:all
@@ -71,6 +75,7 @@ jobs:
       WEB_AUDIT_PACK: ${{ matrix.pack }}
       WEB_AUDIT_CATEGORY: runtime
       WEB_AUDIT_EXTRACT_CATEGORY: runtime
+      WEB_AUDIT_PUBLIC_DEMO: 'true'
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v4
@@ -143,6 +148,7 @@ jobs:
       WEB_AUDIT_RUN: tmp/web-audit/ci
       WEB_AUDIT_BASE_URL: https://www.saucedemo.com
       WEB_AUDIT_PACK: ${{ matrix.pack }}
+      WEB_AUDIT_PUBLIC_DEMO: 'true'
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v4

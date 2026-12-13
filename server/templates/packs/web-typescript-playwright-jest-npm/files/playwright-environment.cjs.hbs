@@ -1,0 +1,50 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const playwright = require('playwright');
+const environmentModule = require('{{#if (eq reportingTool "allure")}}allure-jest/node{{else}}jest-environment-node{{/if}}');
+const BaseEnvironment = environmentModule.TestEnvironment || environmentModule.default || environmentModule;
+
+// A separate browser belongs to each Jest worker; contexts are isolated per test.
+class PlaywrightEnvironment extends BaseEnvironment {
+  async setup() {
+    await super.setup();
+    const name = process.env.BROWSER || 'chromium';
+    const browserType = playwright[name === 'chrome' ? 'chromium' : name];
+    if (!browserType) throw new Error(`Unsupported browser: ${name}`);
+    try {
+      this.browser = await browserType.launch({ headless: process.env.HEADLESS !== 'false' });
+      this.global.browser = this.browser;
+      await this.createContext();
+    } catch (error) {
+      await this.browser?.close();
+      await super.teardown();
+      throw error;
+    }
+  }
+
+  async createContext() {
+    await this.context?.close();
+    this.context = await this.browser.newContext({ viewport: { width: 1920, height: 1080 }, ignoreHTTPSErrors: true });
+    this.global.context = this.context;
+    this.global.page = await this.context.newPage();
+  }
+
+  async handleTestEvent(event, state) {
+    if (super.handleTestEvent) await super.handleTestEvent(event, state);
+    if (event.name === 'test_start') await this.createContext();
+    if (event.name === 'test_fn_failure' && this.global.page) {
+      const directory = path.resolve('screenshots');
+      fs.mkdirSync(directory, { recursive: true });
+      const name = event.test.name.replace(/[^a-zA-Z0-9_-]/g, '_');
+      await this.global.page.screenshot({ path: path.join(directory, `${name}-${Date.now()}.png`) }).catch(() => {});
+    }
+    if (event.name === 'test_done') await this.context?.close();
+  }
+
+  async teardown() {
+    try { await this.browser?.close(); }
+    finally { await super.teardown(); }
+  }
+}
+
+module.exports = PlaywrightEnvironment;

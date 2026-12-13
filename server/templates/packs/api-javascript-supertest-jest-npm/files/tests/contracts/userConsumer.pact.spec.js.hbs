@@ -1,0 +1,39 @@
+import { PactV3, Verifier } from '@pact-foundation/pact';
+import { createServer } from 'node:http';
+import path from 'node:path';
+import fs from 'node:fs';
+import { ApiClient } from '../../core/ApiClient';
+
+async function createContract() {
+    const directory = path.resolve('pacts'); fs.mkdirSync(directory,{recursive:true});
+    const folder = fs.mkdtempSync(path.join(directory,'consumer-'));
+    const provider = new PactV3({ consumer:'CompanyConsumer', provider:'UserProvider', dir:folder, logLevel:'warn' });
+    provider.uponReceiving('read an existing user').withRequest({method:'GET',path:'/users/1'})
+        .willRespondWith({status:200,headers:{'Content-Type':'application/json'},body:{id:1,email:'api@example.com'}});
+    await provider.executeTest(async mock => {
+        const client = new ApiClient(mock.url); client.clearAuth();
+        const response = await client.get('/users/1');
+        expect(response.status).toBe(200); expect(response.body).toMatchObject({id:1,email:'api@example.com'});
+    });
+    const files=fs.readdirSync(folder).filter(name=>name.endsWith('.json'));
+    if (!files.length) throw new Error('Consumer contract was not written');
+    return files.map(name=>path.join(folder,name));
+}
+
+describe('Consumer and provider contracts', () => {
+    test('verifies the consumer then detects broken provider responses', async () => {
+        const pacts = await createContract();
+        let broken = false;
+        const server = createServer((request,response)=>{
+            response.writeHead(200,{'Content-Type':'application/json'});
+            response.end(JSON.stringify(broken?{id:1}:{id:1,email:'api@example.com'}));
+        });
+        await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+        const url=process.env.PROVIDER_BASE_URL || `http://127.0.0.1:${server.address().port}`;
+        const verify=()=>new Verifier({provider:'UserProvider',providerBaseUrl:url,pactUrls:pacts,publishVerificationResult:false,logLevel:'warn'}).verifyProvider();
+        try {
+            await verify();
+            if (!process.env.PROVIDER_BASE_URL) { broken=true; await expect(verify()).rejects.toThrow(); }
+        } finally { await new Promise(resolve=>server.close(()=>resolve())); }
+    },60000);
+});

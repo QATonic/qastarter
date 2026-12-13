@@ -1,0 +1,8 @@
+image: node:24-bookworm-slim
+stages: [test]
+api-tests:
+  stage: test
+  script:
+    - "npm install --no-audit --no-fund"
+    - "npm run build --if-present"
+    - "npm test"

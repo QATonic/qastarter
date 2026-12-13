@@ -197,5 +197,9 @@
     "testingPatterns": [
       "bdd"
     ]
+  },
+  "toolVersions": {
+    "node": "24",
+    "fakerJs": "10.6.0"
   }
 }

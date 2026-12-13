@@ -20,7 +20,7 @@
         <!-- Dependency Versions -->
         <selenium.version>{{escapeXml toolVersions.selenium}}</selenium.version>
         <testng.version>{{escapeXml toolVersions.testng}}</testng.version>
-        <log4j.version>{{escapeXml toolVersions.log4j}}</log4j.version>
+        <log4j.version>2.26.1</log4j.version>
         {{#if (eq reportingTool "extent-reports")}}
         <extentreports.version>{{escapeXml toolVersions.extentreports}}</extentreports.version>
         {{/if}}
@@ -31,7 +31,7 @@
         {{#if (eq testingPattern "bdd")}}
         <cucumber.version>{{escapeXml toolVersions.cucumber}}</cucumber.version>
         {{/if}}
-        <jackson.version>2.15.2</jackson.version>
+        <jackson.version>2.22.3</jackson.version>
         <commons-csv.version>1.10.0</commons-csv.version>
 
         <!-- Plugin Versions -->
@@ -45,6 +45,17 @@
         <headless>false</headless>
         <env>dev</env>
     </properties>
+
+    <dependencyManagement><dependencies>
+            <dependency>
+                <groupId>com.fasterxml.jackson</groupId><artifactId>jackson-bom</artifactId>
+                <version>2.22.3</version><type>pom</type><scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>io.opentelemetry</groupId><artifactId>opentelemetry-bom</artifactId>
+                <version>1.62.0</version><type>pom</type><scope>import</scope>
+            </dependency>
+    </dependencies></dependencyManagement>
 
     <dependencies>
         <!-- Selenium WebDriver -->
@@ -117,7 +128,6 @@
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
-            <version>${jackson.version}</version>
         </dependency>
 
         <!-- CSV Processing -->

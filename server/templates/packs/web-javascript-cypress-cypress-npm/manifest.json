@@ -27,8 +27,9 @@
     ]
   },
   "toolVersions": {
-    "node": "18+",
-    "cypress": "13.6.0"
+    "node": "24",
+    "cypress": "16.2.0",
+    "fakerJs": "10.6.0"
   },
   "files": [
     {

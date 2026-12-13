@@ -26,13 +26,15 @@
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="8.0.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="8.0.0" />
 
+    <!-- Patched .NET 8 JSON dependency (including configuration transitive use). -->
+    <PackageReference Include="System.Text.Json" Version="8.0.6" />
     <!-- JSON -->
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
 
     {{#if (eq reportingTool "allure")}}
     <!-- Allure -->
-    <PackageReference Include="Allure.Net.Commons" Version="2.10.0" />
-    <PackageReference Include="Allure.NUnit" Version="2.10.0" />
+    <PackageReference Include="Allure.Net.Commons" Version="2.15.0" />
+    <PackageReference Include="Allure.NUnit" Version="2.15.0" />
     {{/if}}
     {{#if (eq testingPattern "bdd")}}
     <!-- SpecFlow BDD -->

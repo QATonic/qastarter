@@ -16,6 +16,7 @@ import {
 import { loadSharedVersions, mergeVersions } from './shared/versionLoader';
 import { logger } from '../utils/logger';
 import { isSampleTestFile as checkSampleTestFile } from './sampleTestPatterns';
+import { buildOpenApiContracts } from './openApiContracts';
 import { registerSerializationHelpers } from './serialization';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -310,6 +311,7 @@ export class TemplatePackEngine {
       hasEnvironments: environments.length > 0,
       openApiEndpoints,
       hasOpenApiEndpoints: openApiEndpoints.length > 0,
+      openApiContractsJson: JSON.stringify(buildOpenApiContracts(openApiEndpoints), null, 2),
       toolVersions,
       timestamp: new Date().toISOString().replace(/[:.]/g, '-'),
       userDependencies: {

@@ -97,6 +97,7 @@ export interface TemplateContext extends ProjectConfig {
   openApiEndpoints: import('@shared/openApiTypes').OpenApiEndpoint[];
   /** True when at least one OpenAPI endpoint is available */
   hasOpenApiEndpoints: boolean;
+  openApiContractsJson: string;
   toolVersions: Record<string, string>;
   timestamp: string;
   /**

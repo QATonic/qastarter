@@ -1,54 +1,43 @@
 package tests
 
 import (
-"encoding/json"
-"testing"
-
-"{{string projectName "double" "go"}}/client"
-"{{string projectName "double" "go"}}/models"
-
-"github.com/stretchr/testify/assert"
-"github.com/stretchr/testify/suite"
+    "encoding/json"
+    "testing"
+    "{{string projectName "double" "go"}}/client"
+    "{{string projectName "double" "go"}}/models"
+    "github.com/stretchr/testify/require"
+    {{#if (eq reportingTool "allure")}}"{{string projectName "double" "go"}}/utils"{{/if}}
+    "github.com/stretchr/testify/suite"
+    {{#if (eq reportingTool "allure")}}"time"{{/if}}
 )
-
 type UsersTestSuite struct {
-suite.Suite
-API *client.APIClient
+    suite.Suite
+    API *client.APIClient
+    {{#if (eq reportingTool "allure")}}Started time.Time{{/if}}
 }
-
-func (suite *UsersTestSuite) SetupSuite() {
-suite.API = client.NewAPIClient()
+func (s *UsersTestSuite) SetupTest() { s.API = client.NewAPIClient(); {{#if (eq reportingTool "allure")}}s.Started = time.Now(){{/if}} }
+func (s *UsersTestSuite) TearDownTest() { s.API.Close() }
+{{#if (eq reportingTool "allure")}}
+func (s *UsersTestSuite) AfterTest(suiteName, testName string) {
+    if err := utils.WriteAllureResult(suiteName, testName, s.Started, s.T().Failed()); err != nil { s.T().Error(err) }
 }
-
-func (suite *UsersTestSuite) TestGetUser() {
-resp, err := suite.API.GetUser("2")
-assert.NoError(suite.T(), err)
-assert.Equal(suite.T(), 200, resp.StatusCode())
-
-var result models.UserResponse
-json.Unmarshal(resp.Body(), &result)
-
-assert.Equal(suite.T(), 2, result.Data.ID)
-assert.NotEmpty(suite.T(), result.Data.Email)
+{{/if}}
+func (s *UsersTestSuite) TestGetUser() {
+    response, err := s.API.GetUser("2")
+    require.NoError(s.T(), err)
+    require.Equal(s.T(), 200, response.StatusCode())
+    var user models.User
+    require.NoError(s.T(), json.Unmarshal(response.Body(), &user))
+    require.Equal(s.T(), 2, user.ID)
+    require.NotEmpty(s.T(), user.Email)
 }
-
-func (suite *UsersTestSuite) TestCreateUser() {
-req := models.CreateUserRequest{
-Name: "Morpheus",
-Job: "Leader",
+func (s *UsersTestSuite) TestCreateUser() {
+    response, err := s.API.CreateUser(models.CreateUserRequest{Name:"Test User", Username:"testuser", Email:"api@example.com"})
+    require.NoError(s.T(), err)
+    require.Equal(s.T(), 201, response.StatusCode())
+    var user models.User
+    require.NoError(s.T(), json.Unmarshal(response.Body(), &user))
+    require.Greater(s.T(), user.ID, 0)
+    require.Equal(s.T(), "Test User", user.Name)
 }
-
-resp, err := suite.API.CreateUser(req)
-assert.NoError(suite.T(), err)
-assert.Equal(suite.T(), 201, resp.StatusCode())
-
-var result models.CreateUserResponse
-json.Unmarshal(resp.Body(), &result)
-
-assert.Equal(suite.T(), "Morpheus", result.Name)
-assert.NotEmpty(suite.T(), result.ID)
-}
-
-func TestUsersSuite(t *testing.T) {
-suite.Run(t, new(UsersTestSuite))
-}
+func TestUsersSuite(t *testing.T) { suite.Run(t, new(UsersTestSuite)) }

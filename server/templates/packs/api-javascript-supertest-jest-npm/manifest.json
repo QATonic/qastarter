@@ -12,9 +12,10 @@
     "buildTool": "npm"
   },
   "toolVersions": {
-    "node": "18+",
+    "node": "24",
     "supertest": "6.3.3",
-    "jest": "29.7.0"
+    "jest": "29.7.0",
+    "fakerJs": "10.6.0"
   },
   "files": [
     {
@@ -177,22 +178,6 @@
       "description": "User test data"
     },
     {
-      "path": "features/login.feature",
-      "isTemplate": true,
-      "conditional": {
-        "testingPattern": "bdd"
-      },
-      "description": "Login feature file"
-    },
-    {
-      "path": "step-definitions/loginSteps.js",
-      "isTemplate": true,
-      "conditional": {
-        "testingPattern": "bdd"
-      },
-      "description": "Login step definitions"
-    },
-    {
       "path": ".circleci/config.yml",
       "isTemplate": true,
       "conditional": {
@@ -223,6 +208,45 @@
       "conditional": {
         "hasOpenApiEndpoints": true
       }
+    },
+    {
+      "path": ".dockerignore",
+      "isTemplate": false
+    },
+    {
+      "path": "openapi-contracts.json",
+      "isTemplate": true,
+      "conditional": {
+        "hasOpenApiEndpoints": true
+      }
+    },
+    {
+      "path": "features/users.feature",
+      "isTemplate": true,
+      "conditional": {
+        "testingPattern": "bdd"
+      }
+    },
+    {
+      "path": "step-definitions/apiSteps.js",
+      "isTemplate": true,
+      "conditional": {
+        "testingPattern": "bdd"
+      }
+    },
+    {
+      "path": "cucumber.cjs",
+      "isTemplate": true,
+      "conditional": {
+        "testingPattern": "bdd"
+      }
+    },
+    {
+      "path": "tests/contracts/userConsumer.pact.spec.js",
+      "isTemplate": true,
+      "conditional": {
+        "testingPattern": "contract-testing"
+      }
     }
   ],
   "directories": [
@@ -232,17 +256,19 @@
   "dynamicSupport": {
     "reportingTools": [
       "allure",
+      "jest-html-reporter",
       "jest-html"
     ],
     "cicdTools": [
-      "jenkins",
       "github-actions",
       "gitlab-ci",
       "azure-devops",
-      "circleci"
+      "circleci",
+      "jenkins"
     ],
     "testingPatterns": [
-      "bdd"
+      "bdd",
+      "contract-testing"
     ]
   }
 }

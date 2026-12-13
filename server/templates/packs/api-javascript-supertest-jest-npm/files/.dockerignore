@@ -1,0 +1,9 @@
+node_modules/
+.venv/
+bin/
+obj/
+target/
+build/
+.git/
+reports/
+TestResults/

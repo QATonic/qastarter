@@ -1,0 +1,9 @@
+const { When, Then } = require('@cucumber/cucumber');
+const assert = require('node:assert/strict');
+const { ApiClient } = require('../core/ApiClient');
+When('I GET {string}', async function (path) {
+    this.api = new ApiClient(); this.response = await this.api.get(path);
+});
+Then('the HTTP status is {int}', function (code) {
+    assert.ok(this.response); assert.equal(this.response.status, code);
+});

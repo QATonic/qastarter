@@ -1,0 +1,13 @@
+version: 2.1
+jobs:
+  test:
+    docker:
+      - image: node:24-bookworm-slim
+    steps:
+      - checkout
+      - run: "npm install --no-audit --no-fund"
+      - run: "npm run build --if-present"
+      - run: "npm test"
+workflows:
+  tests:
+    jobs: [test]

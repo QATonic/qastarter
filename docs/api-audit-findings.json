@@ -1,0 +1,674 @@
+[
+  {
+    "id": "API-001",
+    "priority": "P1",
+    "title": "Java Maven emits invalid GitHub and GitLab YAML",
+    "packs": [
+      "api-java-restassured-testng-maven"
+    ],
+    "detail": "Generated GitHub and GitLab workflows lose indentation and contain duplicate mapping keys. YAML parsing fails before CI can execute.",
+    "recommendedFix": "Restore YAML nesting and parse generated workflows for every supported pattern.",
+    "references": [
+      {
+        "file": "server/templates/packs/api-java-restassured-testng-maven/files/.github/workflows/tests.yml.hbs",
+        "line": 8
+      }
+    ],
+    "evidence": [
+      "structure-summary.json"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "API-002",
+    "priority": "P1",
+    "title": "Both Java CircleCI options terminate ZIP generation",
+    "packs": [
+      "api-java-restassured-testng-maven",
+      "api-java-restassured-testng-gradle"
+    ],
+    "detail": "All six Java pattern/CircleCI cases terminate their streamed ZIP. Unescaped CircleCI checksum expressions are interpreted as Handlebars helpers.",
+    "recommendedFix": "Escape the CircleCI expressions and verify complete ZIP downloads.",
+    "references": [
+      {
+        "file": "server/templates/packs/api-java-restassured-testng-maven/files/.circleci/config.yml.hbs",
+        "line": 23
+      }
+    ],
+    "evidence": [
+      "inventory.json",
+      "server.log"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "API-003",
+    "priority": "P1",
+    "title": "Node discovery skips protocol samples or generated OpenAPI tests",
+    "packs": [
+      "api-javascript-supertest-jest-npm",
+      "api-typescript-supertest-jest-npm",
+      "api-typescript-graphql-jest-npm",
+      "api-typescript-grpc-jest-npm"
+    ],
+    "detail": "Jest matches *.test.ts but generated samples are *.spec.ts. Default npm test exits 1. Explicit discovery overrides execute four GraphQL requests and ten gRPC sample checks. Conversely, Supertest default discovery selects *.spec files and skips generated OpenAPI *.test files.",
+    "recommendedFix": "Align test discovery and sample filenames; reject zero-test audit runs.",
+    "references": [
+      {
+        "file": "server/templates/packs/api-typescript-graphql-jest-npm/files/jest.config.ts.hbs",
+        "line": 7
+      }
+    ],
+    "evidence": [
+      "logs/075ac3331a-test-tests.log",
+      "logs/6ad60c8254-test-tests.log",
+      "diagnostic-results.json"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "API-004",
+    "priority": "P1",
+    "title": "All four Node Faker utilities call an unavailable API",
+    "packs": [
+      "api-javascript-supertest-jest-npm",
+      "api-typescript-supertest-jest-npm",
+      "api-typescript-graphql-jest-npm",
+      "api-typescript-grpc-jest-npm"
+    ],
+    "detail": "The installed Faker version is 8.4.1, but all four generated factories call internet.username(). Direct execution throws. TypeScript Supertest also fails compilation with TS2551.",
+    "recommendedFix": "Align the Faker version and API, then execute generated utility methods after installation.",
+    "references": [
+      {
+        "file": "server/templates/packs/api-typescript-supertest-jest-npm/files/utils/testDataFactory.ts.hbs",
+        "line": 33
+      }
+    ],
+    "evidence": [
+      "factory-results.json",
+      "logs/06e83d97b5-build-compile.log"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "API-005",
+    "priority": "P1",
+    "title": "Python authentication helpers and client have incompatible interfaces",
+    "packs": [
+      "api-python-requests-pytest-pip"
+    ],
+    "detail": "The default suite has seven failures: APIClient lacks the auth/header methods and session interface expected by the tests. AuthManager.login supplies json= to post(endpoint, body); logout omits its required body. Isolated CRUD tests pass.",
+    "recommendedFix": "Implement a consistent client/auth interface and verify login, logout, headers and clearing authentication.",
+    "references": [
+      {
+        "file": "server/templates/packs/api-python-requests-pytest-pip/files/utils/auth_manager.py.hbs",
+        "line": 17
+      }
+    ],
+    "evidence": [
+      "logs/87d0b0c756-test-tests.log",
+      "logs/87d0b0c756-python-crud.log"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "API-006",
+    "priority": "P1",
+    "title": "C# BDD fails compilation and imports missing browser classes",
+    "packs": [
+      "api-csharp-restsharp-nunit-nuget"
+    ],
+    "detail": "A valid hyphenated project name becomes the raw SpecFlow namespace company-api-tests.Features because the project lacks a sanitized RootNamespace. Bindings also import missing Pages, DriverManager, LoginPage and HomePage browser code.",
+    "recommendedFix": "Set a safe root namespace and replace browser bindings with API steps.",
+    "references": [
+      {
+        "file": "server/templates/packs/api-csharp-restsharp-nunit-nuget/files/StepDefinitions/LoginSteps.cs.hbs",
+        "line": 3
+      }
+    ],
+    "evidence": [
+      "logs/a1245cf9c8-build-compile.log"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "API-007",
+    "priority": "P1",
+    "title": "JavaScript TypeScript and Python API BDD use browser scaffolds",
+    "packs": [
+      "api-javascript-supertest-jest-npm",
+      "api-typescript-supertest-jest-npm",
+      "api-python-requests-pytest-pip"
+    ],
+    "detail": "Generated BDD imports missing pages/world/driver objects. JavaScript contains an invalid this parameter. TypeScript fails compilation. Python lacks pytest-bdd and test discovery excludes step_defs. Node default test scripts do not invoke Cucumber.",
+    "recommendedFix": "Generate API-specific steps, declare BDD dependencies and run real scenarios through the documented command.",
+    "references": [
+      {
+        "file": "server/templates/packs/api-javascript-supertest-jest-npm/files/step-definitions/loginSteps.js.hbs",
+        "line": 9
+      }
+    ],
+    "evidence": [
+      "structure-summary.json",
+      "node-variant-results.json"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "API-008",
+    "priority": "P1",
+    "title": "Gradle BDD dependencies and step interfaces do not compile",
+    "packs": [
+      "api-java-restassured-testng-gradle"
+    ],
+    "detail": "The BDD ZIP produces 68 compile errors, including missing Cucumber packages and unresolved step dependencies. build.gradle does not declare the selected BDD runtime.",
+    "recommendedFix": "Add compatible Cucumber dependencies, repair the step/model interfaces and execute the features.",
+    "references": [
+      {
+        "file": "server/templates/packs/api-java-restassured-testng-gradle/files/build.gradle.hbs",
+        "line": 16
+      }
+    ],
+    "evidence": [
+      "logs/d000ca1e4a-build-compile.log"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "API-009",
+    "priority": "P1",
+    "title": "Maven BDD aborts on duplicate Cucumber steps",
+    "packs": [
+      "api-java-restassured-testng-maven"
+    ],
+    "detail": "The BDD project compiles, but execution aborts with DuplicateStepDefinitionException: AuthenticationSteps and UserSteps both define the response-status assertion. Scenarios do not execute successfully.",
+    "recommendedFix": "Define common response steps once and share scenario state safely.",
+    "references": [
+      {
+        "file": "server/templates/packs/api-java-restassured-testng-maven/files/src/test/java/{{packagePath}}/steps/AuthenticationSteps.java.hbs",
+        "line": 119
+      }
+    ],
+    "evidence": [
+      "logs/952e9927a5-test-tests.log"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "API-010",
+    "priority": "P1",
+    "title": "Contract variants contain missing dependencies and invalid code",
+    "packs": [
+      "api-java-restassured-testng-gradle",
+      "api-typescript-supertest-jest-npm",
+      "api-python-requests-pytest-pip"
+    ],
+    "detail": "Gradle contract compilation has 63 errors around missing Pact packages/APIs. TypeScript lacks @pact-foundation/pact and imports an unexported UserApi. Both Python contract files fail parsing due to unindented bodies; requirements also omit Pact.",
+    "recommendedFix": "Implement each contract option against a declared compatible Pact SDK and verify consumer/provider interactions locally.",
+    "references": [
+      {
+        "file": "server/templates/packs/api-typescript-supertest-jest-npm/files/tests/contracts/userConsumer.pact.spec.ts.hbs",
+        "line": 10
+      }
+    ],
+    "evidence": [
+      "logs/8d11e5a699-build-compile.log",
+      "node-variant-results.json",
+      "structure-summary.json"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "API-011",
+    "priority": "P1",
+    "title": "All four Node Docker builds require absent lockfiles",
+    "packs": [
+      "api-javascript-supertest-jest-npm",
+      "api-typescript-supertest-jest-npm",
+      "api-typescript-graphql-jest-npm",
+      "api-typescript-grpc-jest-npm"
+    ],
+    "detail": "Pristine ZIPs omit package-lock.json/npm-shrinkwrap.json but Dockerfiles run npm ci. All four image builds fail at installation. Docker contexts were extracted separately so native installation could not hide this defect.",
+    "recommendedFix": "Provide a consistent lockfile/install strategy that works on the untouched downloaded ZIP.",
+    "references": [
+      {
+        "file": "server/templates/packs/api-javascript-supertest-jest-npm/files/Dockerfile.hbs",
+        "line": 12
+      }
+    ],
+    "evidence": [
+      "container-results.json"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "API-012",
+    "priority": "P1",
+    "title": "Python Dockerfile copies an ungenerated template filename",
+    "packs": [
+      "api-python-requests-pytest-pip"
+    ],
+    "detail": "Dockerfile copies requirements.txt.hbs although the ZIP contains requirements.txt. After retrying the initial registry failure, the image build fails because the requested file is missing.",
+    "recommendedFix": "Copy the rendered requirements file and rerun image build and tests.",
+    "references": [
+      {
+        "file": "server/templates/packs/api-python-requests-pytest-pip/files/Dockerfile.hbs",
+        "line": 12
+      }
+    ],
+    "evidence": [
+      "container-results.json"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "API-013",
+    "priority": "P1",
+    "title": "Selected Node reporter modules cannot load",
+    "packs": [
+      "api-javascript-supertest-jest-npm",
+      "api-typescript-supertest-jest-npm",
+      "api-typescript-graphql-jest-npm",
+      "api-typescript-grpc-jest-npm"
+    ],
+    "detail": "All four Allure variants and JavaScript jest-html fail with Could not resolve a module for a custom reporter. Their manifests do not declare the selected adapter. A supported Jest integration is needed in addition to dependencies.",
+    "recommendedFix": "Declare and configure compatible reporter adapters, then require actual report artifacts.",
+    "references": [
+      {
+        "file": "server/templates/packs/api-javascript-supertest-jest-npm/files/jest.config.js.hbs",
+        "line": 23
+      }
+    ],
+    "evidence": [
+      "node-variant-results.json"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "API-014",
+    "priority": "P1",
+    "title": "Gradle Allure uses its runtime version as the plugin version",
+    "packs": [
+      "api-java-restassured-testng-gradle"
+    ],
+    "detail": "The generated project requests io.qameta.allure plugin 2.27.0, which does not resolve. Plugin and adapter/runtime versions are incorrectly shared.",
+    "recommendedFix": "Version the Gradle plugin independently and verify compilation plus result files.",
+    "references": [
+      {
+        "file": "server/templates/packs/api-java-restassured-testng-gradle/files/build.gradle.hbs",
+        "line": 4
+      }
+    ],
+    "evidence": [
+      "build-results.json"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "API-015",
+    "priority": "P2",
+    "title": "C# and Go Allure selections emit no test results",
+    "packs": [
+      "api-csharp-restsharp-nunit-nuget",
+      "api-go-resty-testify-mod"
+    ],
+    "detail": "Both variants execute their tests successfully after setup but produce no Allure *-result.json. C# adds packages without fixture integration; Go adds allure.properties without a writer or adapter.",
+    "recommendedFix": "Connect reporting to the test lifecycle and validate nonempty result artifacts.",
+    "references": [
+      {
+        "file": "server/templates/packs/api-go-resty-testify-mod/files/allure.properties.hbs",
+        "line": 1
+      }
+    ],
+    "evidence": [
+      "verify-results.json",
+      "../go-20261026/verify-results.json"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "API-016",
+    "priority": "P2",
+    "title": "Nine advertised reporter combinations have no functional effect",
+    "packs": [
+      "api-csharp-restsharp-nunit-nuget",
+      "api-java-restassured-testng-maven",
+      "api-javascript-supertest-jest-npm",
+      "api-typescript-supertest-jest-npm",
+      "api-python-requests-pytest-pip",
+      "api-typescript-graphql-jest-npm",
+      "api-typescript-grpc-jest-npm"
+    ],
+    "detail": "Functional ZIP comparisons identify nine pack/reporter combinations across 22 cases with no change from no reporter: C# Extent; Maven junit-html; JavaScript jest-html-reporter/mochawesome; Python pytest-json; TypeScript jest-html-reporter/mochawesome; GraphQL/gRPC jest-html-reporter.",
+    "recommendedFix": "Implement these integrations or remove the unsupported options until verified.",
+    "references": [
+      {
+        "file": "shared/validationMatrix.ts",
+        "line": 327
+      }
+    ],
+    "evidence": [
+      "option-summary.json"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "API-017",
+    "priority": "P1",
+    "title": "Generated CI references absent scripts and retired artifact actions",
+    "packs": [
+      "api-csharp-restsharp-nunit-nuget",
+      "api-javascript-supertest-jest-npm",
+      "api-typescript-supertest-jest-npm",
+      "api-python-requests-pytest-pip",
+      "api-typescript-graphql-jest-npm",
+      "api-typescript-grpc-jest-npm"
+    ],
+    "detail": "Supertest CI calls missing test:smoke/test:coverage scripts. Node CI assumes lockfiles. C#, Python and both Supertest GitHub workflows use retired artifact action v3. TypeScript Dockerfiles also hide failures of nonexistent build scripts with || true; selected Jenkins reporter scripts are missing.",
+    "recommendedFix": "Match CI and container commands to generated scripts, use supported actions and run fresh-runner checks.",
+    "references": [
+      {
+        "file": "server/templates/packs/api-javascript-supertest-jest-npm/files/.github/workflows/tests.yml.hbs",
+        "line": 35
+      }
+    ],
+    "evidence": [
+      "delivery-results.json"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "API-018",
+    "priority": "P2",
+    "title": "GraphQL and gRPC CI selections omit the requested workflows",
+    "packs": [
+      "api-typescript-graphql-jest-npm",
+      "api-typescript-grpc-jest-npm"
+    ],
+    "detail": "The shared matrix accepts GitHub, GitLab, Azure and CircleCI, while these packs implement only Jenkins. The other selected CI files are absent from the ZIP.",
+    "recommendedFix": "Generate the selected workflows or restrict choices to implemented providers.",
+    "references": [
+      {
+        "file": "shared/validationMatrix.ts",
+        "line": 379
+      }
+    ],
+    "evidence": [
+      "option-summary.json"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "API-019",
+    "priority": "P2",
+    "title": "Missing Resty validation entry blocks its declared CI options",
+    "packs": [
+      "api-go-resty-testify-mod"
+    ],
+    "detail": "The Resty manifest declares CI support and contains a GitHub workflow, but shared cicdTools has no resty entry. GitHub selection returns HTTP 400. Twelve supplementary Go cases download when CI is omitted.",
+    "recommendedFix": "Align the shared/server validation matrix with the implemented Resty CI support.",
+    "references": [
+      {
+        "file": "shared/validationMatrix.ts",
+        "line": 366
+      }
+    ],
+    "evidence": [
+      "inventory.json",
+      "../go-20261026/inventory.json"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "API-020",
+    "priority": "P1",
+    "title": "Maven API data provider reads browser-login CSV data",
+    "packs": [
+      "api-java-restassured-testng-maven"
+    ],
+    "detail": "UserTests expects id/name/expectedStatus columns, but users.csv contains username/password/expected login data. Isolated UserTests fails with NumberFormatException: Cannot parse null string.",
+    "recommendedFix": "Ship API user data with the expected columns and validate the data shape before conversion.",
+    "references": [
+      {
+        "file": "server/templates/packs/api-java-restassured-testng-maven/files/src/test/resources/testdata/users.csv.hbs",
+        "line": 1
+      }
+    ],
+    "evidence": [
+      "logs/c76a7c33cc-maven-crud.log"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "API-021",
+    "priority": "P2",
+    "title": "GraphQL ignores the endpoint supplied to the generator",
+    "packs": [
+      "api-typescript-graphql-jest-npm"
+    ],
+    "detail": "ConfigReader hardcodes the SpaceX endpoint unless GRAPHQL_URL is set. The supplied baseUrl is not rendered or read. The local diagnostic therefore needed an explicit GRAPHQL_URL override.",
+    "recommendedFix": "Use the selected endpoint by default while retaining an environment override.",
+    "references": [
+      {
+        "file": "server/templates/packs/api-typescript-graphql-jest-npm/files/config/ConfigReader.ts.hbs",
+        "line": 8
+      }
+    ],
+    "evidence": [
+      "logs/075ac3331a-graphql-explicit-discovery.log"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "API-022",
+    "priority": "P2",
+    "title": "C# synchronous requests and Go ignore configured authentication",
+    "packs": [
+      "api-csharp-restsharp-nunit-nuget",
+      "api-go-resty-testify-mod"
+    ],
+    "detail": "C# SetAuthToken/SetApiKey/SetHeader populate _defaultHeaders but synchronous Get/Post/Put/Delete never attach them; only async helpers do. Go loads AUTH_TOKEN but never applies AppConfig.AuthToken to Resty. Current samples do not verify these paths on the wire.",
+    "recommendedFix": "Apply authentication through a shared request builder and verify transmitted and cleared headers.",
+    "references": [
+      {
+        "file": "server/templates/packs/api-csharp-restsharp-nunit-nuget/files/Core/ApiClient.cs.hbs",
+        "line": 21
+      }
+    ],
+    "evidence": [
+      "source inspection"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "API-023",
+    "priority": "P2",
+    "title": "Default samples mix incompatible endpoints and incomplete fixtures",
+    "packs": [
+      "api-java-restassured-testng-maven",
+      "api-java-restassured-testng-gradle",
+      "api-javascript-supertest-jest-npm"
+    ],
+    "detail": "Java suites include YOUR_API_ENDPOINT_HERE and authentication/rate-limit expectations alongside JSONPlaceholder CRUD examples. JavaScript auth tests access missing testData.validUser. Strict-fixture defaults fail 17/37 Maven tests, 16/37 Gradle tests with one skip, and 8/19 JavaScript tests. Endpoint-specific failures do not establish that the HTTP clients are broken.",
+    "recommendedFix": "Choose a coherent documented sample provider and move adaptation-only examples outside the default runnable suite.",
+    "references": [
+      {
+        "file": "server/templates/packs/api-java-restassured-testng-maven/files/src/test/java/{{packagePath}}/tests/UserAPITests.java.hbs",
+        "line": 24
+      }
+    ],
+    "evidence": [
+      "test-results.json",
+      "diagnostic-results.json"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "API-024",
+    "priority": "P2",
+    "title": "Pattern selectors expose modes without corresponding validation suites",
+    "packs": [
+      "api-java-restassured-testng-maven",
+      "api-javascript-supertest-jest-npm",
+      "api-typescript-graphql-jest-npm",
+      "api-typescript-grpc-jest-npm"
+    ],
+    "detail": "JavaScript contract-testing emits the same functional files as data-driven. GraphQL contract-testing and schema-validation emit identical files without contract/schema checks. Maven contract output has a response schema but no consumer/provider implementation; gRPC has no transport contract suite.",
+    "recommendedFix": "Implement the promised behavior or narrow the available pattern labels and documentation.",
+    "references": [
+      {
+        "file": "shared/validationMatrix.ts",
+        "line": 525
+      }
+    ],
+    "evidence": [
+      "pattern comparison and source inspection"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "API-025",
+    "priority": "P2",
+    "title": "Resolved baseline dependencies have outstanding security advisories",
+    "packs": [
+      "api-csharp-restsharp-nunit-nuget",
+      "api-go-resty-testify-mod",
+      "api-java-restassured-testng-maven",
+      "api-java-restassured-testng-gradle",
+      "api-javascript-supertest-jest-npm",
+      "api-typescript-supertest-jest-npm",
+      "api-typescript-graphql-jest-npm",
+      "api-typescript-grpc-jest-npm"
+    ],
+    "detail": "OSV queried 590 distinct package/version tuples with zero query errors: 25 affected project/package pairs in generated dependencies, plus one local pip toolchain pair. Matches include System.Text.Json, Jackson/Log4j/JSON libraries, Faker and Go x/* modules. Advisory matches do not establish exploit reachability; optional graphs remain outside this scan.",
+    "recommendedFix": "Upgrade compatible sets, assess advisories and rerun runtime/security checks. Track pip separately.",
+    "references": [
+      {
+        "file": "server/templates/packs/api-go-resty-testify-mod/files/go.mod.hbs",
+        "line": 17
+      }
+    ],
+    "evidence": [
+      "security/osv-results.json",
+      "../go-20261026/security/osv-results.json"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "API-026",
+    "priority": "P2",
+    "title": "Configured request timeouts are not applied by several clients",
+    "packs": [
+      "api-csharp-restsharp-nunit-nuget",
+      "api-go-resty-testify-mod",
+      "api-java-restassured-testng-maven",
+      "api-java-restassured-testng-gradle",
+      "api-javascript-supertest-jest-npm",
+      "api-typescript-supertest-jest-npm",
+      "api-typescript-graphql-jest-npm",
+      "api-typescript-grpc-jest-npm"
+    ],
+    "detail": "Timeout settings exposed by C#, Java, Supertest and GraphQL are not propagated into request construction. Go has no configured request timeout; gRPC calls omit deadlines. Unreachable/slow providers can outlast the advertised timeout.",
+    "recommendedFix": "Apply timeout/deadline configuration and verify against a delayed local endpoint.",
+    "references": [
+      {
+        "file": "server/templates/packs/api-typescript-grpc-jest-npm/files/core/GrpcClient.ts.hbs",
+        "line": 37
+      }
+    ],
+    "evidence": [
+      "source inspection"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "API-027",
+    "priority": "P2",
+    "title": "gRPC samples never exercise their generated transport client",
+    "packs": [
+      "api-typescript-grpc-jest-npm"
+    ],
+    "detail": "The ten explicitly selected samples inspect config, proto files, constants and manually built objects. None instantiates GrpcClient or performs an RPC. The wrapper has no channel cleanup method, so the green samples do not validate transport, metadata, error handling or cleanup.",
+    "recommendedFix": "Exercise real success/failure RPCs against an in-process service, including metadata, deadlines and channel closure.",
+    "references": [
+      {
+        "file": "server/templates/packs/api-typescript-grpc-jest-npm/files/tests/GrpcTests.spec.ts.hbs",
+        "line": 119
+      }
+    ],
+    "evidence": [
+      "logs/6ad60c8254-grpc-explicit-discovery.log"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "API-028",
+    "priority": "P1",
+    "title": "Go Docker image builds but tests fail on missing selected dependency checksums",
+    "packs": [
+      "api-go-resty-testify-mod"
+    ],
+    "detail": "The pristine Go image builds, but its default test command fails with a missing go.sum entry for github.com/brianvoe/gofakeit/v6 when Faker is selected. The native audit ran go mod tidy first, which explains why native tests passed while the unmodified container failed.",
+    "recommendedFix": "Generate checksums for the selected dependency graph or resolve/tidy it during the documented build, then execute tests in the untouched image.",
+    "references": [
+      {
+        "file": "server/templates/packs/api-go-resty-testify-mod/files/Dockerfile.hbs",
+        "line": 6
+      }
+    ],
+    "evidence": [
+      "container-runtime-results.json",
+      "container-logs/4466d25017-runtime.log"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "API-029",
+    "priority": "P1",
+    "title": "OpenAPI contract checks pass against nonexistent endpoints",
+    "packs": [
+      "api-csharp-restsharp-nunit-nuget",
+      "api-go-resty-testify-mod",
+      "api-java-restassured-testng-maven",
+      "api-java-restassured-testng-gradle",
+      "api-javascript-supertest-jest-npm",
+      "api-typescript-supertest-jest-npm",
+      "api-python-requests-pytest-pip",
+      "api-typescript-graphql-jest-npm",
+      "api-typescript-grpc-jest-npm"
+    ],
+    "detail": "All nine generated OpenAPI suites accept any HTTP status from 200 through 499 instead of the declared response contracts. Path placeholders remain literal and required request data is not populated. With corrected discovery, the JavaScript suite reported 20/20 passed against a fixture returning 404 for all twenty Petstore endpoints.",
+    "recommendedFix": "Generate valid path/query/body examples and validate the declared success/error responses and schemas. Add a negative-control run proving missing or wrong endpoints fail.",
+    "references": [
+      {
+        "file": "server/templates/packs/api-javascript-supertest-jest-npm/files/tests/openapi.test.js.hbs",
+        "line": 22
+      }
+    ],
+    "evidence": [
+      "../openapi-false-positive.log",
+      "../openapi-20261026/inventory.json"
+    ],
+    "status": "open"
+  },
+  {
+    "id": "API-030",
+    "priority": "P1",
+    "title": "C# OpenAPI generation uses invalid RestSharp enum members",
+    "packs": [
+      "api-csharp-restsharp-nunit-nuget"
+    ],
+    "detail": "The OpenAPI-enabled ZIP fails compilation with CS0117 because generated requests use Method.GET/POST/PUT/DELETE. The declared RestSharp API uses PascalCase enum members such as Method.Get.",
+    "recommendedFix": "Map each HTTP method to the supported enum member and compile generated OpenAPI projects.",
+    "references": [
+      {
+        "file": "server/templates/packs/api-csharp-restsharp-nunit-nuget/files/Tests/OpenApiTests.cs.hbs",
+        "line": 27
+      }
+    ],
+    "evidence": [
+      "../openapi-20261026/build-results.json"
+    ],
+    "status": "open"
+  }
+]

@@ -1,48 +1,42 @@
-/**
- * gRPC Client - Client for gRPC API testing.
- * 
- * Note: Uses grpc-js for Node.js gRPC support.
- */
-import * as grpc from "@grpc/grpc-js";
-import * as protoLoader from "@grpc/proto-loader";
-import { log } from "../utils/Logger";
-import { apiConfig } from "../config/ConfigReader";
+import * as grpc from '@grpc/grpc-js';
+import * as protoLoader from '@grpc/proto-loader';
+import { readFileSync } from 'node:fs';
+import { apiConfig } from '../config/ConfigReader';
 
 export class GrpcClient {
-  private client: any;
-
-  constructor(protoPath: string, packageName: string, serviceName: string) {
-    const packageDefinition = protoLoader.loadSync(protoPath, {
-      keepCase: true,
-      longs: String,
-      enums: String,
-      defaults: true,
-      oneofs: true,
-    });
-
-    const protoDescriptor = grpc.loadPackageDefinition(packageDefinition);
-    const servicePackage = protoDescriptor[packageName] as any;
-    
-    this.client = new servicePackage[serviceName](
-      apiConfig.grpcHost,
-      grpc.credentials.createInsecure()
-    );
-
-    log.info(`gRPC Client initialized: ${apiConfig.grpcHost}`);
+  private client: grpc.Client & Record<string, any>;
+  private closed = false;
+  constructor(protoPath: string, packageName: string, serviceName: string, address = apiConfig.grpcHost) {
+    const definition = protoLoader.loadSync(protoPath, { keepCase: true, longs: String, enums: String, defaults: true, oneofs: true });
+    const descriptor = grpc.loadPackageDefinition(definition);
+    const servicePackage = packageName.split('.').reduce((value: any, key) => value[key], descriptor);
+    const Service = servicePackage?.[serviceName] as grpc.ServiceClientConstructor | undefined;
+    if (!Service) throw new Error(`Unknown protobuf service: ${packageName}.${serviceName}`);
+    const secure = process.env.GRPC_TLS === 'true';
+    const credentials = secure ? grpc.credentials.createSsl(process.env.GRPC_CA_FILE ? readFileSync(process.env.GRPC_CA_FILE) : undefined) : grpc.credentials.createInsecure();
+    this.client = new Service(address, credentials) as grpc.Client & Record<string, any>;
   }
-
-  async unaryCall<TRequest, TResponse>(method: string, request: TRequest): Promise<TResponse> {
+  async unaryCall<TRequest, TResponse>(method: string, request: TRequest,
+    options: { metadata?: grpc.Metadata; signal?: AbortSignal; timeout?: number } = {}): Promise<TResponse> {
+    if (this.closed) throw new Error('gRPC client is closed');
+    if (typeof this.client[method] !== 'function') throw new Error(`Unknown RPC: ${method}`);
+    if (options.signal?.aborted) throw new Error('RPC aborted');
+    const timeout = options.timeout ?? apiConfig.timeout;
+    if (!Number.isFinite(timeout) || timeout <= 0) throw new Error('RPC timeout must be positive');
+    const metadata = options.metadata?.clone() || new grpc.Metadata();
+    const token = process.env.AUTH_TOKEN || '{{string apiAuthToken "single" "ts"}}';
+    const type = process.env.AUTH_TYPE || '{{string apiAuthType "single" "ts"}}';
+    if (type === 'bearer' && token && !metadata.get('authorization').length) metadata.set('authorization', `Bearer ${token}`);
+    if (type === 'api-key' && token) metadata.set(process.env.API_KEY_HEADER || 'x-api-key', token);
     return new Promise((resolve, reject) => {
-      log.info(`gRPC Call: ${method}`);
-      this.client[method](request, (error: any, response: TResponse) => {
-        if (error) {
-          log.error(`gRPC Error: ${error.message}`);
-          reject(error);
-        } else {
-          log.info("gRPC Call successful");
-          resolve(response);
-        }
+      const call: grpc.ClientUnaryCall = this.client[method](request, metadata, { deadline: Date.now() + timeout }, (error: grpc.ServiceError | null, response: TResponse) => {
+        options.signal?.removeEventListener('abort', cancel);
+        if (error) reject(error); else resolve(response);
       });
+      const cancel = () => call.cancel();
+      options.signal?.addEventListener('abort', cancel, { once: true });
+      if (options.signal?.aborted) cancel();
     });
   }
+  close(): void { if (!this.closed) { this.closed = true; this.client.close(); } }
 }

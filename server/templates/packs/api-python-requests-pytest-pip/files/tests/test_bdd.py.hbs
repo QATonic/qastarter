@@ -1,0 +1,10 @@
+from pytest_bdd import scenarios, when, then, parsers
+scenarios('../features/users.feature')
+
+@when(parsers.parse('I GET "{path}"'), target_fixture='response')
+def get_response(api, path):
+    return api.get(path)
+
+@then(parsers.parse('the HTTP status is {code:d}'))
+def status(response, code):
+    assert response.status_code == code

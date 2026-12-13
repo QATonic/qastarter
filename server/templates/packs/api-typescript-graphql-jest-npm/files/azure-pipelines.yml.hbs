@@ -1,0 +1,9 @@
+trigger:
+  - main
+pool:
+  vmImage: ubuntu-latest
+container: node:24-bookworm-slim
+steps:
+  - script: "npm install --no-audit --no-fund"
+  - script: "npm run build --if-present"
+  - script: "npm test"

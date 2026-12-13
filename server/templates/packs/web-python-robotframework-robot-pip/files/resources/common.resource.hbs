@@ -25,7 +25,14 @@ Open Browser To Login Page
     IF    str($HEADLESS).lower() in ("true", "1", "yes")
         ${browser_name}=    Set Variable    headless${BROWSER}
     END
-    Open Browser                    ${BASE_URL}    ${browser_name}
+    IF    $BROWSER in ("chrome", "chromium", "headlesschrome")
+        ${options}=    Evaluate    selenium.webdriver.ChromeOptions()    modules=selenium.webdriver
+        Call Method    ${options}    add_argument    --no-sandbox
+        Call Method    ${options}    add_argument    --disable-dev-shm-usage
+        Open Browser    ${BASE_URL}    ${browser_name}    options=${options}
+    ELSE
+        Open Browser    ${BASE_URL}    ${browser_name}
+    END
     Maximize Browser Window
     Set Selenium Implicit Wait      ${TIMEOUT}
 

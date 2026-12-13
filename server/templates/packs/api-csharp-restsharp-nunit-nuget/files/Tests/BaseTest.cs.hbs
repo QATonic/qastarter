@@ -34,6 +34,7 @@ public class BaseTest
     [TearDown]
     public void TearDown()
     {
+        Client?.Dispose();
         Logger.Info($"Completed test: {TestContext.CurrentContext.Test.Name}");
     }
 }

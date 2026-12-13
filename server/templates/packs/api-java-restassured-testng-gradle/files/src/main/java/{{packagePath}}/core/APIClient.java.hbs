@@ -1,127 +1,54 @@
 package {{javaPackage}}.core;
 
-import io.restassured.RestAssured;
+import io.restassured.config.HttpClientConfig;
+import io.restassured.config.RestAssuredConfig;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 import {{javaPackage}}.config.ConfigReader;
-import {{javaPackage}}.utils.Log;
-
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.Map;
-
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import static io.restassured.RestAssured.given;
 
-/**
- * API Client - Simplified HTTP client for REST API testing.
- * 
- * Target API: {{comment baseUrl}}
- * 
- * Usage:
- *   APIClient api = new APIClient();
- *   Response response = api.get("/users");
- *   Response response = api.post("/users", userObject);
- */
 public class APIClient {
-
-    public APIClient() {
-        RestAssured.baseURI = ConfigReader.getBaseUrl();
-        Log.info("API Client initialized with base URL: " + RestAssured.baseURI);
+    private final String baseUrl;
+    private final Map<String, String> headers = new ConcurrentHashMap<>();
+    private final Set<String> authHeaders = ConcurrentHashMap.newKeySet();
+    public APIClient() { this(ConfigReader.getBaseUrl()); }
+    public APIClient(String baseUrl) {
+        this.baseUrl = baseUrl;
+        String type = System.getenv().getOrDefault("AUTH_TYPE", "{{string apiAuthType "double" "java"}}");
+        String token = System.getenv().getOrDefault("AUTH_TOKEN", "{{string apiAuthToken "double" "java"}}");
+        if ("bearer".equals(type) && !token.isEmpty()) setAuthToken(token);
+        if ("api-key".equals(type) && !token.isEmpty()) setApiKey(token, System.getenv().getOrDefault("API_KEY_HEADER", "X-API-Key"));
+        if ("basic".equals(type)) setBasicAuth(System.getenv().getOrDefault("AUTH_USERNAME", ""), System.getenv().getOrDefault("AUTH_PASSWORD", ""));
     }
-
-    private RequestSpecification getRequestSpec() {
-        return given()
-            .contentType(ConfigReader.getContentType())
-            .accept(ConfigReader.getContentType())
-            .log().all();
+    public RequestSpecification request() {
+        int timeout = Math.multiplyExact(ConfigReader.getTimeout(), 1000);
+        if (timeout <= 0) throw new IllegalArgumentException("Timeout must be positive seconds");
+        RequestSpecification call = given().baseUri(baseUrl).contentType(ConfigReader.getContentType()).accept("application/json")
+            .headers(headers).config(RestAssuredConfig.config().httpClient(HttpClientConfig.httpClientConfig()
+                .setParam("http.connection.timeout", timeout).setParam("http.socket.timeout", timeout)
+                .setParam("http.connection-manager.timeout", (long) timeout)));
+        {{#if (eq reportingTool "allure")}}call.filter(new io.qameta.allure.restassured.AllureRestAssured());{{/if}}
+        return call;
     }
-
-    /**
-     * GET request
-     */
-    public Response get(String endpoint) {
-        Log.info("GET " + endpoint);
-        Response response = getRequestSpec().get(endpoint);
-        Log.info("Response: " + response.getStatusCode());
-        return response;
-    }
-
-    /**
-     * GET request with additional headers
-     */
-    public Response get(String endpoint, Map<String, String> headers) {
-        Log.info("GET " + endpoint);
-        Response response = getRequestSpec().headers(headers).get(endpoint);
-        Log.info("Response: " + response.getStatusCode());
-        return response;
-    }
-
-    /**
-     * POST request with body
-     */
-    public Response post(String endpoint, Object body) {
-        Log.info("POST " + endpoint);
-        Response response = getRequestSpec().body(body).post(endpoint);
-        Log.info("Response: " + response.getStatusCode());
-        return response;
-    }
-
-    /**
-     * POST request with body and additional headers
-     */
-    public Response post(String endpoint, Object body, Map<String, String> headers) {
-        Log.info("POST " + endpoint);
-        Response response = getRequestSpec().headers(headers).body(body).post(endpoint);
-        Log.info("Response: " + response.getStatusCode());
-        return response;
-    }
-
-    /**
-     * PUT request with body
-     */
-    public Response put(String endpoint, Object body) {
-        Log.info("PUT " + endpoint);
-        Response response = getRequestSpec().body(body).put(endpoint);
-        Log.info("Response: " + response.getStatusCode());
-        return response;
-    }
-
-    /**
-     * PATCH request with body
-     */
-    public Response patch(String endpoint, Object body) {
-        Log.info("PATCH " + endpoint);
-        Response response = getRequestSpec().body(body).patch(endpoint);
-        Log.info("Response: " + response.getStatusCode());
-        return response;
-    }
-
-    /**
-     * DELETE request
-     */
-    public Response delete(String endpoint) {
-        Log.info("DELETE " + endpoint);
-        Response response = getRequestSpec().delete(endpoint);
-        Log.info("Response: " + response.getStatusCode());
-        return response;
-    }
-
-    /**
-     * GET with path parameter
-     */
-    public Response get(String endpoint, int id) {
-        return get(endpoint + "/" + id);
-    }
-
-    /**
-     * PUT with path parameter
-     */
-    public Response put(String endpoint, int id, Object body) {
-        return put(endpoint + "/" + id, body);
-    }
-
-    /**
-     * DELETE with path parameter
-     */
-    public Response delete(String endpoint, int id) {
-        return delete(endpoint + "/" + id);
-    }
+    public void setAuthToken(String token) { setHeader("Authorization", "Bearer " + token); authHeaders.add("Authorization"); }
+    public void setApiKey(String key) { setApiKey(key, "X-API-Key"); }
+    public void setApiKey(String key, String header) { setHeader(header, key); authHeaders.add(header); }
+    public void setBasicAuth(String username, String password) { setHeader("Authorization", "Basic " + Base64.getEncoder().encodeToString((username+":"+password).getBytes(StandardCharsets.UTF_8))); authHeaders.add("Authorization"); }
+    public void setHeader(String name, String value) { headers.put(name, value); }
+    public void clearAuth() { authHeaders.forEach(headers::remove); authHeaders.clear(); }
+    public Response get(String endpoint) { return request().get(endpoint); }
+    public Response get(String endpoint, Map<String,String> extra) { return request().headers(extra).get(endpoint); }
+    public Response post(String endpoint, Object body) { return request().body(body).post(endpoint); }
+    public Response post(String endpoint, Object body, Map<String,String> extra) { return request().headers(extra).body(body).post(endpoint); }
+    public Response put(String endpoint, Object body) { return request().body(body).put(endpoint); }
+    public Response patch(String endpoint, Object body) { return request().body(body).patch(endpoint); }
+    public Response delete(String endpoint) { return request().delete(endpoint); }
+    public Response get(String endpoint, int id) { return get(endpoint+"/"+id); }
+    public Response put(String endpoint, int id, Object body) { return put(endpoint+"/"+id, body); }
+    public Response delete(String endpoint, int id) { return delete(endpoint+"/"+id); }
 }

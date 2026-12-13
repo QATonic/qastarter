@@ -1,0 +1,21 @@
+from pathlib import Path
+import pytest
+from pact import Pact
+from core.api_client import APIClient
+
+@pytest.fixture(scope='session')
+def user_contract(tmp_path_factory):
+    folder=tmp_path_factory.mktemp('user-pacts')
+    pact=Pact('CompanyConsumer','UserProvider').with_specification('V3')
+    (pact.upon_receiving('read an existing user').with_request('GET','/users/1')
+        .will_respond_with(200).with_header('Content-Type','application/json')
+        .with_body({'id':1,'email':'api@example.com'}))
+    with pact.serve(host='127.0.0.1') as server:
+        with APIClient(str(server.url)) as client:
+            client.clear_auth()
+            response=client.get('/users/1')
+            assert response.status_code==200
+            assert response.json()=={'id':1,'email':'api@example.com'}
+    pact.write_file(folder,overwrite=True)
+    assert list(Path(folder).glob('*.json')), 'Consumer contract was not written'
+    return folder

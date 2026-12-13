@@ -236,30 +236,6 @@
       "description": "Test case data"
     },
     {
-      "path": "features/login.feature",
-      "isTemplate": true,
-      "description": "Sample login feature",
-      "conditional": {
-        "testingPattern": "bdd"
-      }
-    },
-    {
-      "path": "step_defs/test_login_steps.py",
-      "isTemplate": true,
-      "description": "pytest-bdd step definitions",
-      "conditional": {
-        "testingPattern": "bdd"
-      }
-    },
-    {
-      "path": "step_defs/__init__.py",
-      "isTemplate": false,
-      "description": "Python package initializer",
-      "conditional": {
-        "testingPattern": "bdd"
-      }
-    },
-    {
       "path": ".circleci/config.yml",
       "isTemplate": true,
       "conditional": {
@@ -300,6 +276,38 @@
       "isTemplate": true,
       "conditional": {
         "hasOpenApiEndpoints": true
+      }
+    },
+    {
+      "path": ".dockerignore",
+      "isTemplate": false
+    },
+    {
+      "path": "openapi-contracts.json",
+      "isTemplate": true,
+      "conditional": {
+        "hasOpenApiEndpoints": true
+      }
+    },
+    {
+      "path": "features/users.feature",
+      "isTemplate": true,
+      "conditional": {
+        "testingPattern": "bdd"
+      }
+    },
+    {
+      "path": "tests/test_bdd.py",
+      "isTemplate": true,
+      "conditional": {
+        "testingPattern": "bdd"
+      }
+    },
+    {
+      "path": "tests/contracts/conftest.py",
+      "isTemplate": true,
+      "conditional": {
+        "testingPattern": "contract-testing"
       }
     }
   ]

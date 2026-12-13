@@ -1,56 +1,81 @@
-"""
-API Client - HTTP client for REST API testing.
-
-Target API: {{string baseUrl "double" "py"}}
-
-Usage:
-    from core.api_client import APIClient
-    api = APIClient()
-    response = api.get("/users")
-"""
+"""HTTP client with scoped authentication, bounded requests and explicit cleanup."""
+from urllib.parse import urljoin
+import os
 import requests
 from config.config_reader import config
 from utils.logger import log
 
-
 class APIClient:
-    """Simplified API client for REST operations."""
-    
-    def __init__(self):
-        self.base_url = config.base_url
+    def __init__(self, base_url=None):
+        self.base_url = (base_url or config.base_url).rstrip('/')
         self.timeout = config.timeout
-        self.headers = {"Content-Type": config.content_type}
-        log.info(f"API Client initialized: {self.base_url}")
-    
-    def _url(self, endpoint: str) -> str:
-        return f"{self.base_url}{endpoint}"
-    
-    def get(self, endpoint: str, params: dict = None) -> requests.Response:
-        log.info(f"GET {endpoint}")
-        response = requests.get(self._url(endpoint), headers=self.headers, params=params, timeout=self.timeout)
-        log.info(f"Response: {response.status_code}")
-        return response
-    
-    def post(self, endpoint: str, body: dict) -> requests.Response:
-        log.info(f"POST {endpoint}")
-        response = requests.post(self._url(endpoint), headers=self.headers, json=body, timeout=self.timeout)
-        log.info(f"Response: {response.status_code}")
-        return response
-    
-    def put(self, endpoint: str, body: dict) -> requests.Response:
-        log.info(f"PUT {endpoint}")
-        response = requests.put(self._url(endpoint), headers=self.headers, json=body, timeout=self.timeout)
-        log.info(f"Response: {response.status_code}")
-        return response
-    
-    def patch(self, endpoint: str, body: dict) -> requests.Response:
-        log.info(f"PATCH {endpoint}")
-        response = requests.patch(self._url(endpoint), headers=self.headers, json=body, timeout=self.timeout)
-        log.info(f"Response: {response.status_code}")
-        return response
-    
-    def delete(self, endpoint: str) -> requests.Response:
-        log.info(f"DELETE {endpoint}")
-        response = requests.delete(self._url(endpoint), headers=self.headers, timeout=self.timeout)
-        log.info(f"Response: {response.status_code}")
-        return response
+        if self.timeout <= 0:
+            raise ValueError('Timeout must be positive')
+        self.session = requests.Session()
+        self.session.headers['Content-Type'] = config.content_type
+        self.headers = self.session.headers
+        self._auth_headers = set()
+        auth_type = os.getenv('AUTH_TYPE', '{{string apiAuthType "single" "py"}}')
+        token = os.getenv('AUTH_TOKEN', '{{string apiAuthToken "single" "py"}}')
+        if auth_type == 'bearer' and token:
+            self.set_auth_token(token)
+        elif auth_type == 'api-key' and token:
+            self.set_api_key(token, os.getenv('API_KEY_HEADER', 'X-API-Key'))
+        elif auth_type == 'basic':
+            self.set_basic_auth(os.getenv('AUTH_USERNAME', ''), os.getenv('AUTH_PASSWORD', ''))
+
+    def request(self, method, endpoint, **kwargs):
+        if endpoint.startswith(('http://', 'https://', '//')):
+            raise ValueError('Use a relative endpoint so authentication stays on the configured origin')
+        kwargs.setdefault('timeout', self.timeout)
+        return self.session.request(method, urljoin(self.base_url + '/', endpoint.lstrip('/')), **kwargs)
+
+    def get(self, endpoint, params=None, **kwargs):
+        return self.request('GET', endpoint, params=params, **kwargs)
+
+    def post(self, endpoint, body=None, **kwargs):
+        if body is not None:
+            kwargs.setdefault('json', body)
+        return self.request('POST', endpoint, **kwargs)
+
+    def put(self, endpoint, body=None, **kwargs):
+        if body is not None:
+            kwargs.setdefault('json', body)
+        return self.request('PUT', endpoint, **kwargs)
+
+    def patch(self, endpoint, body=None, **kwargs):
+        if body is not None:
+            kwargs.setdefault('json', body)
+        return self.request('PATCH', endpoint, **kwargs)
+
+    def delete(self, endpoint, **kwargs):
+        return self.request('DELETE', endpoint, **kwargs)
+
+    def set_auth_token(self, token):
+        self.session.headers['Authorization'] = f'Bearer {token}'
+        self._auth_headers.add('Authorization')
+
+    def set_api_key(self, key, header_name='X-API-Key'):
+        self.session.headers[header_name] = key
+        self._auth_headers.add(header_name)
+
+    def set_basic_auth(self, username, password):
+        self.session.auth = (username, password)
+
+    def set_header(self, name, value):
+        self.session.headers[name] = value
+
+    def clear_auth(self):
+        for header in self._auth_headers:
+            self.session.headers.pop(header, None)
+        self._auth_headers.clear()
+        self.session.auth = None
+
+    def close(self):
+        self.session.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        self.close()

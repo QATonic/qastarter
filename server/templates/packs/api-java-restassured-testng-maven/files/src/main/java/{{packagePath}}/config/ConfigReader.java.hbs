@@ -38,11 +38,11 @@ properties.setProperty("test.retry.count", "2");
 }
 
 public static String getBaseUrl() {
-return properties.getProperty("base.url", "{{string baseUrl "double" "java"}}");
+return System.getenv().getOrDefault("BASE_URL", properties.getProperty("base.url", "{{string baseUrl "double" "java"}}"));
 }
 
 public static int getTimeout() {
-return Integer.parseInt(properties.getProperty("timeout", "30"));
+return Integer.parseInt(System.getenv().getOrDefault("TIMEOUT", properties.getProperty("timeout", "30")));
 }
 
 public static String getContentType() {

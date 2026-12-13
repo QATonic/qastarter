@@ -1,23 +1,25 @@
 package utils
 
-import "os"
+import (
+    "os"
+    "strconv"
+    "time"
+)
 
-type Config struct {
-BaseURL   string
-AuthToken string
-}
-
+type Config struct { BaseURL string; AuthToken string; AuthType string; Timeout time.Duration }
 var AppConfig *Config
-
 func LoadConfig() {
-// Simple configuration loading
-// In a real app, you might use viper or read from .env
-authToken := os.Getenv("AUTH_TOKEN")
-if authToken == "" {
-authToken = "{{string apiAuthToken "double" "go"}}"
-}
-AppConfig = &Config{
-BaseURL:   "{{string baseUrl "double" "go"}}",
-AuthToken: authToken,
-}
+    url := os.Getenv("BASE_URL")
+    if url == "" { url = "{{string baseUrl "double" "go"}}" }
+    token := os.Getenv("AUTH_TOKEN")
+    if token == "" { token = "{{string apiAuthToken "double" "go"}}" }
+    kind := os.Getenv("AUTH_TYPE")
+    if kind == "" { kind = "{{string apiAuthType "double" "go"}}" }
+    seconds := 30
+    if value := os.Getenv("TIMEOUT"); value != "" {
+        number, err := strconv.Atoi(value)
+        if err != nil || number <= 0 { panic("TIMEOUT must be positive seconds") }
+        seconds = number
+    }
+    AppConfig = &Config{BaseURL: url, AuthToken: token, AuthType: kind, Timeout: time.Duration(seconds)*time.Second}
 }

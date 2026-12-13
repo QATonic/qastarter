@@ -19,13 +19,14 @@
       "jenkins",
       "github-actions",
       "gitlab-ci",
-      "azure-devops"
+      "azure-devops",
+      "circleci"
     ],
     "testingPatterns": []
   },
   "toolVersions": {
-    "go": "1.21+",
-    "playwright-go": "v0.4101.1",
+    "go": "1.26.0",
+    "playwright-go": "v0.6401.0",
     "testify": "v1.8.4"
   },
   "files": [
@@ -158,6 +159,20 @@
       "isTemplate": true,
       "conditional": {
         "cloudDeviceFarm": "saucelabs"
+      }
+    },
+    {
+      "path": ".circleci/config.yml",
+      "isTemplate": true,
+      "conditional": {
+        "cicdTool": "circleci"
+      }
+    },
+    {
+      "path": "utils/allure.go",
+      "isTemplate": true,
+      "conditional": {
+        "reportingTool": "allure"
       }
     }
   ],

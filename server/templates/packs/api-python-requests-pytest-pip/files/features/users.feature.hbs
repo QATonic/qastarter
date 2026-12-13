@@ -1,0 +1,12 @@
+Feature: User API
+  Scenario: List users
+    When I GET "/users"
+    Then the HTTP status is 200
+
+  Scenario: Read a user
+    When I GET "/users/1"
+    Then the HTTP status is 200
+
+  Scenario: Reject an unknown user
+    When I GET "/users/99999"
+    Then the HTTP status is 404

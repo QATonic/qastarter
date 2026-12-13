@@ -1,26 +1,36 @@
-/**
- * Auto-generated API tests from OpenAPI specification.
- * Each test validates a single endpoint's basic contract.
- */
-
+const fs = require('node:fs');
+const path = require('node:path');
 const request = require('supertest');
+const Ajv = require('ajv');
+const addFormats = require('ajv-formats');
+const contracts = JSON.parse(fs.readFileSync(path.join(__dirname, '../openapi-contracts.json'), 'utf8'));
+const baseUrl = process.env.BASE_URL || '{{string baseUrl "single" "js"}}';
+const timeout = Number(process.env.TIMEOUT || 30) * 1000;
+const authType = process.env.AUTH_TYPE || '{{string apiAuthType "single" "js"}}';
+const authToken = process.env.AUTH_TOKEN || '{{string apiAuthToken "single" "js"}}';
 
-const BASE_URL = '{{baseUrl}}';
-
-describe('OpenAPI Endpoints', () => {
-{{#each openApiEndpoints}}
-  test('{{method}} {{path}} — {{summary}}', async () => {
-    const res = await request(BASE_URL)
-      .{{lowerCase method}}('{{path}}')
-{{#if requestBody}}
-      .set('Content-Type', '{{requestBody.contentType}}')
-      .send({})
-{{/if}}
-      ;
-
-    expect(res.status).toBeGreaterThanOrEqual(200);
-    expect(res.status).toBeLessThan(500);
-  });
-
-{{/each}}
+describe('OpenAPI response contracts', () => {
+  for (const contract of contracts) {
+    test(contract.name, async () => {
+      let call = request(baseUrl)[contract.method.toLowerCase()](contract.path).timeout(timeout);
+      call = call.set(contract.headers);
+      if (authType === 'bearer' && authToken) call = call.set('Authorization', `Bearer ${authToken}`);
+      if (authType === 'api-key' && authToken) call = call.set(process.env.API_KEY_HEADER || 'X-API-Key', authToken);
+      if (authType === 'basic') call = call.auth(process.env.AUTH_USERNAME || '', process.env.AUTH_PASSWORD || '');
+      if (contract.body !== null) {
+        if (contract.contentType === 'application/x-www-form-urlencoded') call = call.type('form');
+        call = call.send(contract.body);
+      }
+      const response = await call;
+      expect(contract.expectedStatuses).toContain(response.status);
+      const schema = contract.schemas[String(response.status)] || contract.schemas['2XX'];
+      if (schema) {
+        expect(response.headers['content-type']).toMatch(/json/i);
+        const validator = new Ajv({ strict: false, allErrors: true });
+        addFormats(validator);
+        const valid = validator.validate(schema, response.body);
+        if (!valid) throw new Error(validator.errorsText());
+      }
+    });
+  }
 });

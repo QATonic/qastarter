@@ -1,0 +1,10 @@
+import { When, Then } from '@cucumber/cucumber';
+import assert from 'node:assert/strict';
+import { ApiClient } from '../core/ApiClient';
+interface ApiWorld { api?: ApiClient; response?: { status: number }; }
+When('I GET {string}', async function (this: ApiWorld, path: string) {
+    this.api = new ApiClient(); this.response = await this.api.get(path);
+});
+Then('the HTTP status is {int}', function (this: ApiWorld, code: number) {
+    assert.ok(this.response); assert.equal(this.response.status, code);
+});

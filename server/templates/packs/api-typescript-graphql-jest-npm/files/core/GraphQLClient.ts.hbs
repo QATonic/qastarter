@@ -18,7 +18,7 @@ export class GraphQLClient {
   async query<T>(query: string, variables?: Variables): Promise<T> {
     log.info(`GraphQL Query: ${query.substring(0, 50)}...`);
     try {
-      const response = await request<T>(this.endpoint, query, variables);
+      const response = await request<T>({ url: this.endpoint, document: query, variables, signal: AbortSignal.timeout(apiConfig.timeout) });
       log.info("Query successful");
       return response;
     } catch (error) {
@@ -30,7 +30,7 @@ export class GraphQLClient {
   async mutation<T>(mutation: string, variables?: Variables): Promise<T> {
     log.info(`GraphQL Mutation: ${mutation.substring(0, 50)}...`);
     try {
-      const response = await request<T>(this.endpoint, mutation, variables);
+      const response = await request<T>({ url: this.endpoint, document: mutation, variables, signal: AbortSignal.timeout(apiConfig.timeout) });
       log.info("Mutation successful");
       return response;
     } catch (error) {

@@ -28,9 +28,10 @@
     ]
   },
   "toolVersions": {
-    "node": "18+",
+    "node": "24",
     "playwright": "1.40.0",
-    "jest": "29.7.0"
+    "jest": "29.7.0",
+    "fakerJs": "10.6.0"
   },
   "files": [
     {
@@ -160,10 +161,6 @@
       }
     },
     {
-      "path": "jest-playwright.config.js",
-      "isTemplate": true
-    },
-    {
       "path": "jest.config.js",
       "isTemplate": true
     },
@@ -173,20 +170,6 @@
     },
     {
       "path": "step-definitions/loginSteps.ts",
-      "isTemplate": true,
-      "conditional": {
-        "testingPattern": "bdd"
-      }
-    },
-    {
-      "path": "support/hooks.ts",
-      "isTemplate": true,
-      "conditional": {
-        "testingPattern": "bdd"
-      }
-    },
-    {
-      "path": "support/world.ts",
       "isTemplate": true,
       "conditional": {
         "testingPattern": "bdd"
@@ -243,6 +226,14 @@
       "conditional": {
         "cloudDeviceFarm": "saucelabs"
       }
+    },
+    {
+      "path": "eslint.config.mjs",
+      "isTemplate": true
+    },
+    {
+      "path": "playwright-environment.cjs",
+      "isTemplate": true
     }
   ],
   "directories": [

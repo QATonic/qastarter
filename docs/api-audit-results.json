@@ -1,0 +1,684 @@
+{
+  "date": "2026-10-26",
+  "status": "Audit findings recorded; API remediation not started; production readiness not approved",
+  "source": {
+    "commit": "7ef5e3d7bb86d0e7771d5568c7d8d9004a28cef5",
+    "apiTreeSha256": "f2052c598ef032c1800e4fd5097729e42017a8883a09122b7a61448633b38f8a",
+    "apiTemplateEdits": [],
+    "note": "Existing uncommitted web work was preserved. API templates and shared validation were not changed by this audit."
+  },
+  "coverage": {
+    "packs": 9,
+    "languages": 6,
+    "frameworks": 7,
+    "initialConfigurations": 258,
+    "initialDownloadsPassed": 240,
+    "initialDownloadsFailed": 18,
+    "supplementaryGoConfigurations": 12,
+    "supplementaryGoDownloadsPassed": 12,
+    "openApiConfigurations": 9,
+    "openApiDownloadsPassed": 9,
+    "uniqueZipsInspected": 261,
+    "syntaxAffectedConfigurations": 46,
+    "distinctSyntaxFindings": 5,
+    "optionMismatches": 60,
+    "distinctOptionMismatchGroups": 17,
+    "scope": "Every API pack; pattern/reporter pairs; each advertised CI choice per pattern; utilities and no-samples ZIP variants. Not the full Cartesian product of all options."
+  },
+  "findings": {
+    "total": 30,
+    "P1": 19,
+    "P2": 11,
+    "catalog": "api-audit-findings.json"
+  },
+  "projects": [
+    {
+      "label": "C# / RestSharp / NUnit / NuGet",
+      "build": "passed",
+      "runtime": "19 passed",
+      "docker": "passed",
+      "notes": "BDD and OpenAPI do not compile; Allure has no results; Extent is a no-op; sync auth is incomplete.",
+      "pack": "api-csharp-restsharp-nunit-nuget",
+      "findingIds": [
+        "API-006",
+        "API-015",
+        "API-016",
+        "API-017",
+        "API-022",
+        "API-025",
+        "API-026",
+        "API-029",
+        "API-030"
+      ]
+    },
+    {
+      "label": "Go / Resty / Testify / Go modules",
+      "build": "passed",
+      "runtime": "suite passed (CI omitted)",
+      "docker": "passed",
+      "notes": "CI is rejected; Allure has no results; token is unused; Docker tests lack Faker checksums.",
+      "pack": "api-go-resty-testify-mod",
+      "findingIds": [
+        "API-015",
+        "API-019",
+        "API-022",
+        "API-025",
+        "API-026",
+        "API-028",
+        "API-029"
+      ]
+    },
+    {
+      "label": "Java / REST Assured / TestNG / Gradle",
+      "build": "passed",
+      "runtime": "37 tests: 16 failed; 1 skipped",
+      "docker": "passed",
+      "notes": "Isolated UserTests passes; BDD and contracts fail compilation; Allure plugin cannot resolve.",
+      "pack": "api-java-restassured-testng-gradle",
+      "findingIds": [
+        "API-002",
+        "API-008",
+        "API-010",
+        "API-014",
+        "API-023",
+        "API-025",
+        "API-026",
+        "API-029"
+      ]
+    },
+    {
+      "label": "Java / REST Assured / TestNG / Maven",
+      "build": "passed",
+      "runtime": "37 tests: 17 failed",
+      "docker": "passed",
+      "notes": "CSV schema mismatch; duplicate BDD steps; invalid CI YAML and CircleCI generation.",
+      "pack": "api-java-restassured-testng-maven",
+      "findingIds": [
+        "API-001",
+        "API-002",
+        "API-009",
+        "API-016",
+        "API-020",
+        "API-023",
+        "API-024",
+        "API-025",
+        "API-026",
+        "API-029"
+      ]
+    },
+    {
+      "label": "JavaScript / Supertest / Jest / npm",
+      "build": "installation passed",
+      "runtime": "19 tests: 8 failed",
+      "docker": "failed",
+      "notes": "Isolated CRUD: 5 passed; auth test data absent; Faker, BDD, reporters and CI need repairs.",
+      "pack": "api-javascript-supertest-jest-npm",
+      "findingIds": [
+        "API-003",
+        "API-004",
+        "API-007",
+        "API-011",
+        "API-013",
+        "API-016",
+        "API-017",
+        "API-023",
+        "API-024",
+        "API-025",
+        "API-026",
+        "API-029"
+      ]
+    },
+    {
+      "label": "TypeScript / Supertest / Jest / npm",
+      "build": "failed (Faker API)",
+      "runtime": "5 passed",
+      "docker": "failed",
+      "notes": "CRUD passes despite compile failure; BDD/contracts/reporters and CI are broken.",
+      "pack": "api-typescript-supertest-jest-npm",
+      "findingIds": [
+        "API-003",
+        "API-004",
+        "API-007",
+        "API-010",
+        "API-011",
+        "API-013",
+        "API-016",
+        "API-017",
+        "API-025",
+        "API-026",
+        "API-029"
+      ]
+    },
+    {
+      "label": "Python / Requests / pytest / pip",
+      "build": "installation/collection passed",
+      "runtime": "23 tests: 7 failed",
+      "docker": "failed",
+      "notes": "Isolated CRUD: 5 passed; missing auth methods; BDD, contract code and Docker need repairs.",
+      "pack": "api-python-requests-pytest-pip",
+      "findingIds": [
+        "API-005",
+        "API-007",
+        "API-010",
+        "API-012",
+        "API-016",
+        "API-017",
+        "API-029"
+      ]
+    },
+    {
+      "label": "TypeScript / GraphQL / Jest / npm",
+      "build": "passed",
+      "runtime": "no tests found",
+      "docker": "failed",
+      "notes": "Explicit discovery + GRAPHQL_URL override: 4 passed; default endpoint, patterns, Faker, reporters and CI have findings.",
+      "pack": "api-typescript-graphql-jest-npm",
+      "findingIds": [
+        "API-003",
+        "API-004",
+        "API-011",
+        "API-013",
+        "API-016",
+        "API-017",
+        "API-018",
+        "API-021",
+        "API-024",
+        "API-025",
+        "API-026",
+        "API-029"
+      ]
+    },
+    {
+      "label": "TypeScript / gRPC / Jest / npm",
+      "build": "passed",
+      "runtime": "no tests found",
+      "docker": "failed",
+      "notes": "Explicit discovery: 10 non-transport checks pass; actual RPC behavior remains unverified; Faker/reporters/CI have findings.",
+      "pack": "api-typescript-grpc-jest-npm",
+      "findingIds": [
+        "API-003",
+        "API-004",
+        "API-011",
+        "API-013",
+        "API-016",
+        "API-017",
+        "API-018",
+        "API-024",
+        "API-025",
+        "API-026",
+        "API-027",
+        "API-029"
+      ]
+    }
+  ],
+  "security": {
+    "source": "https://api.osv.dev/v1/querybatch",
+    "baselineProjectsInventoried": 9,
+    "uniqueQueriedDependencies": 590,
+    "queryErrors": 0,
+    "generatedProjectPackagePairs": 25,
+    "localToolchainPackagePairs": 1,
+    "scope": "Resolved baseline graphs only; advisory reachability, OS/base-image packages and optional reporter/BDD/contract graphs were not assessed.",
+    "findings": [
+      {
+        "pack": "api-csharp-restsharp-nunit-nuget",
+        "ecosystem": "NuGet",
+        "name": "System.Text.Json",
+        "version": "8.0.0",
+        "vulnerabilities": [
+          "GHSA-8g4q-xg66-9fp4",
+          "GHSA-hh2w-p6rv-4g7w"
+        ],
+        "classification": "generated project dependency"
+      },
+      {
+        "pack": "api-java-restassured-testng-gradle",
+        "ecosystem": "Maven",
+        "name": "com.fasterxml.jackson.core:jackson-core",
+        "version": "2.17.0",
+        "vulnerabilities": [
+          "GHSA-72hv-8253-57qq",
+          "GHSA-7hhh-6rmp-j9qf",
+          "GHSA-p6pp-m3f8-5c89",
+          "GHSA-r7wm-3cxj-wff9"
+        ],
+        "classification": "generated project dependency"
+      },
+      {
+        "pack": "api-java-restassured-testng-gradle",
+        "ecosystem": "Maven",
+        "name": "com.fasterxml.jackson.core:jackson-databind",
+        "version": "2.17.0",
+        "vulnerabilities": [
+          "GHSA-3pjw-73gf-8qr5",
+          "GHSA-5gvw-p9qm-jgwh",
+          "GHSA-5jmj-h7xm-6q6v",
+          "GHSA-cxp5-3px4-pw24",
+          "GHSA-gx83-3vf8-gh7j",
+          "GHSA-hgj6-7826-r7m5",
+          "GHSA-j3rv-43j4-c7qm",
+          "GHSA-q4xh-88c3-wmh7",
+          "GHSA-rmj7-2vxq-3g9f",
+          "GHSA-vvgp-rfg2-7rr6",
+          "GHSA-wjgm-6hv5-3cvf",
+          "GHSA-wv8q-qhhj-9h54"
+        ],
+        "classification": "generated project dependency"
+      },
+      {
+        "pack": "api-java-restassured-testng-gradle",
+        "ecosystem": "Maven",
+        "name": "net.minidev:json-smart",
+        "version": "2.5.0",
+        "vulnerabilities": [
+          "GHSA-pq2g-wx69-c263"
+        ],
+        "classification": "generated project dependency"
+      },
+      {
+        "pack": "api-java-restassured-testng-gradle",
+        "ecosystem": "Maven",
+        "name": "org.apache.commons:commons-lang3",
+        "version": "3.11",
+        "vulnerabilities": [
+          "GHSA-j288-q9x7-2f5v"
+        ],
+        "classification": "generated project dependency"
+      },
+      {
+        "pack": "api-java-restassured-testng-gradle",
+        "ecosystem": "Maven",
+        "name": "org.apache.logging.log4j:log4j-api",
+        "version": "2.22.0",
+        "vulnerabilities": [
+          "GHSA-qv9r-c865-cp47"
+        ],
+        "classification": "generated project dependency"
+      },
+      {
+        "pack": "api-java-restassured-testng-gradle",
+        "ecosystem": "Maven",
+        "name": "org.apache.logging.log4j:log4j-core",
+        "version": "2.22.0",
+        "vulnerabilities": [
+          "GHSA-3pxv-7cmr-fjr4",
+          "GHSA-445c-vh5m-36rj",
+          "GHSA-6hg6-v5c8-fphq",
+          "GHSA-vc5p-v9hr-52mj"
+        ],
+        "classification": "generated project dependency"
+      },
+      {
+        "pack": "api-java-restassured-testng-gradle",
+        "ecosystem": "Maven",
+        "name": "org.mozilla:rhino",
+        "version": "1.7.7.2",
+        "vulnerabilities": [
+          "GHSA-3w8q-xq97-5j7x"
+        ],
+        "classification": "generated project dependency"
+      },
+      {
+        "pack": "api-java-restassured-testng-maven",
+        "ecosystem": "Maven",
+        "name": "com.fasterxml.jackson.core:jackson-core",
+        "version": "2.16.0",
+        "vulnerabilities": [
+          "GHSA-72hv-8253-57qq",
+          "GHSA-7hhh-6rmp-j9qf",
+          "GHSA-r7wm-3cxj-wff9"
+        ],
+        "classification": "generated project dependency"
+      },
+      {
+        "pack": "api-java-restassured-testng-maven",
+        "ecosystem": "Maven",
+        "name": "com.fasterxml.jackson.core:jackson-databind",
+        "version": "2.16.0",
+        "vulnerabilities": [
+          "GHSA-3pjw-73gf-8qr5",
+          "GHSA-5gvw-p9qm-jgwh",
+          "GHSA-5jmj-h7xm-6q6v",
+          "GHSA-cxp5-3px4-pw24",
+          "GHSA-gx83-3vf8-gh7j",
+          "GHSA-hgj6-7826-r7m5",
+          "GHSA-j3rv-43j4-c7qm",
+          "GHSA-q4xh-88c3-wmh7",
+          "GHSA-rmj7-2vxq-3g9f",
+          "GHSA-vvgp-rfg2-7rr6",
+          "GHSA-wjgm-6hv5-3cvf",
+          "GHSA-wv8q-qhhj-9h54"
+        ],
+        "classification": "generated project dependency"
+      },
+      {
+        "pack": "api-java-restassured-testng-maven",
+        "ecosystem": "Maven",
+        "name": "net.minidev:json-smart",
+        "version": "2.5.0",
+        "vulnerabilities": [
+          "GHSA-pq2g-wx69-c263"
+        ],
+        "classification": "generated project dependency"
+      },
+      {
+        "pack": "api-java-restassured-testng-maven",
+        "ecosystem": "Maven",
+        "name": "org.apache.commons:commons-lang3",
+        "version": "3.14.0",
+        "vulnerabilities": [
+          "GHSA-j288-q9x7-2f5v"
+        ],
+        "classification": "generated project dependency"
+      },
+      {
+        "pack": "api-java-restassured-testng-maven",
+        "ecosystem": "Maven",
+        "name": "org.apache.logging.log4j:log4j-api",
+        "version": "2.22.0",
+        "vulnerabilities": [
+          "GHSA-qv9r-c865-cp47"
+        ],
+        "classification": "generated project dependency"
+      },
+      {
+        "pack": "api-java-restassured-testng-maven",
+        "ecosystem": "Maven",
+        "name": "org.apache.logging.log4j:log4j-core",
+        "version": "2.22.0",
+        "vulnerabilities": [
+          "GHSA-3pxv-7cmr-fjr4",
+          "GHSA-445c-vh5m-36rj",
+          "GHSA-6hg6-v5c8-fphq",
+          "GHSA-vc5p-v9hr-52mj"
+        ],
+        "classification": "generated project dependency"
+      },
+      {
+        "pack": "api-java-restassured-testng-maven",
+        "ecosystem": "Maven",
+        "name": "org.mozilla:rhino",
+        "version": "1.7.7.2",
+        "vulnerabilities": [
+          "GHSA-3w8q-xq97-5j7x"
+        ],
+        "classification": "generated project dependency"
+      },
+      {
+        "pack": "api-javascript-supertest-jest-npm",
+        "ecosystem": "npm",
+        "name": "@faker-js/faker",
+        "version": "8.4.1",
+        "vulnerabilities": [
+          "GHSA-qxc2-j82w-r537"
+        ],
+        "classification": "generated project dependency"
+      },
+      {
+        "pack": "api-python-requests-pytest-pip",
+        "ecosystem": "PyPI",
+        "name": "pip",
+        "version": "25.3",
+        "vulnerabilities": [
+          "GHSA-58qw-9mgm-455v",
+          "GHSA-6vgw-5pg2-w6jp",
+          "GHSA-jp4c-xjxw-mgf9",
+          "GHSA-qwm4-qh6w-59xr",
+          "GHSA-wf93-45jw-7689",
+          "PYSEC-2026-1796",
+          "PYSEC-2026-196",
+          "PYSEC-2026-2875",
+          "PYSEC-2026-2876",
+          "PYSEC-2026-3721"
+        ],
+        "classification": "local bootstrap toolchain"
+      },
+      {
+        "pack": "api-typescript-graphql-jest-npm",
+        "ecosystem": "npm",
+        "name": "@faker-js/faker",
+        "version": "8.4.1",
+        "vulnerabilities": [
+          "GHSA-qxc2-j82w-r537"
+        ],
+        "classification": "generated project dependency"
+      },
+      {
+        "pack": "api-typescript-grpc-jest-npm",
+        "ecosystem": "npm",
+        "name": "@faker-js/faker",
+        "version": "8.4.1",
+        "vulnerabilities": [
+          "GHSA-qxc2-j82w-r537"
+        ],
+        "classification": "generated project dependency"
+      },
+      {
+        "pack": "api-typescript-supertest-jest-npm",
+        "ecosystem": "npm",
+        "name": "@faker-js/faker",
+        "version": "8.4.1",
+        "vulnerabilities": [
+          "GHSA-qxc2-j82w-r537"
+        ],
+        "classification": "generated project dependency"
+      },
+      {
+        "pack": "api-go-resty-testify-mod",
+        "ecosystem": "Go",
+        "name": "github.com/yuin/goldmark",
+        "version": "v1.4.13",
+        "vulnerabilities": [
+          "GO-2026-5320"
+        ],
+        "classification": "generated project dependency"
+      },
+      {
+        "pack": "api-go-resty-testify-mod",
+        "ecosystem": "Go",
+        "name": "golang.org/x/crypto",
+        "version": "v0.14.0",
+        "vulnerabilities": [
+          "GHSA-45gg-vh54-h5m9",
+          "GHSA-45x7-px36-x8w8",
+          "GHSA-5cgq-3rg8-m6cv",
+          "GHSA-78mq-xcr3-xm33",
+          "GHSA-89gr-r52h-f8rx",
+          "GHSA-9m57-25v3-79x9",
+          "GHSA-f5wc-c3c7-36mc",
+          "GHSA-f6x5-jh6r-wrfv",
+          "GHSA-hcg3-q754-cr77",
+          "GHSA-j5w8-q4qc-rx2x",
+          "GHSA-jppx-rxg9-jmrx",
+          "GHSA-q4h4-gmj2-qvw2",
+          "GHSA-qpw4-5x99-6vjp",
+          "GHSA-rm3j-f69w-wqmq",
+          "GHSA-v778-237x-gjrc",
+          "GHSA-vgwf-h737-ff37",
+          "GHSA-w879-237q-wc7r",
+          "GHSA-x527-x647-q7gg",
+          "GO-2023-2402",
+          "GO-2024-3321",
+          "GO-2025-3487",
+          "GO-2025-4116",
+          "GO-2025-4134",
+          "GO-2025-4135",
+          "GO-2026-5005",
+          "GO-2026-5006",
+          "GO-2026-5013",
+          "GO-2026-5014",
+          "GO-2026-5015",
+          "GO-2026-5016",
+          "GO-2026-5017",
+          "GO-2026-5018",
+          "GO-2026-5019",
+          "GO-2026-5020",
+          "GO-2026-5021",
+          "GO-2026-5023",
+          "GO-2026-5033",
+          "GO-2026-5932",
+          "GO-2026-6303",
+          "GO-2026-6354",
+          "GO-2026-6355"
+        ],
+        "classification": "generated project dependency"
+      },
+      {
+        "pack": "api-go-resty-testify-mod",
+        "ecosystem": "Go",
+        "name": "golang.org/x/mod",
+        "version": "v0.8.0",
+        "vulnerabilities": [
+          "GO-2026-6179",
+          "GO-2026-6180"
+        ],
+        "classification": "generated project dependency"
+      },
+      {
+        "pack": "api-go-resty-testify-mod",
+        "ecosystem": "Go",
+        "name": "golang.org/x/net",
+        "version": "v0.17.0",
+        "vulnerabilities": [
+          "GHSA-4v7x-pqxf-cx7m",
+          "GHSA-5cv4-jp36-h3mw",
+          "GHSA-qxp5-gwg8-xv66",
+          "GHSA-vvgc-356p-c3xw",
+          "GO-2024-2687",
+          "GO-2024-3333",
+          "GO-2025-3503",
+          "GO-2025-3595",
+          "GO-2026-4440",
+          "GO-2026-4441",
+          "GO-2026-4918",
+          "GO-2026-5025",
+          "GO-2026-5026",
+          "GO-2026-5027",
+          "GO-2026-5028",
+          "GO-2026-5029",
+          "GO-2026-5030",
+          "GO-2026-5942",
+          "GO-2026-6603",
+          "GO-2026-6610",
+          "GO-2026-6611",
+          "GO-2026-6612",
+          "GO-2026-6617"
+        ],
+        "classification": "generated project dependency"
+      },
+      {
+        "pack": "api-go-resty-testify-mod",
+        "ecosystem": "Go",
+        "name": "golang.org/x/sys",
+        "version": "v0.13.0",
+        "vulnerabilities": [
+          "GO-2026-5024"
+        ],
+        "classification": "generated project dependency"
+      },
+      {
+        "pack": "api-go-resty-testify-mod",
+        "ecosystem": "Go",
+        "name": "golang.org/x/text",
+        "version": "v0.13.0",
+        "vulnerabilities": [
+          "GO-2026-5970",
+          "GO-2026-6629"
+        ],
+        "classification": "generated project dependency"
+      }
+    ]
+  },
+  "docker": {
+    "pristineContexts": 9,
+    "buildPassed": 4,
+    "buildFailed": 5,
+    "runtime": [
+      {
+        "id": "476f5d4642",
+        "pack": "api-csharp-restsharp-nunit-nuget",
+        "log": "container-logs\\476f5d4642-runtime.log",
+        "scope": "unchanged built image; shared localhost network namespace with deterministic fixture",
+        "test": {
+          "code": 0,
+          "timedOut": false,
+          "status": "passed"
+        }
+      },
+      {
+        "id": "1b5ceefdc4",
+        "pack": "api-java-restassured-testng-gradle",
+        "log": "container-logs\\1b5ceefdc4-runtime.log",
+        "scope": "unchanged built image; shared localhost network namespace with deterministic fixture",
+        "test": {
+          "code": 1,
+          "timedOut": false,
+          "status": "failed"
+        }
+      },
+      {
+        "id": "c76a7c33cc",
+        "pack": "api-java-restassured-testng-maven",
+        "log": "container-logs\\c76a7c33cc-runtime.log",
+        "scope": "unchanged built image; shared localhost network namespace with deterministic fixture",
+        "test": {
+          "code": 1,
+          "timedOut": false,
+          "status": "failed"
+        }
+      },
+      {
+        "id": "4466d25017",
+        "pack": "api-go-resty-testify-mod",
+        "log": "container-logs\\4466d25017-runtime.log",
+        "scope": "unchanged built image; shared localhost network namespace with deterministic fixture",
+        "test": {
+          "code": 1,
+          "timedOut": false,
+          "status": "failed"
+        }
+      }
+    ],
+    "runtimePassed": 1,
+    "runtimeFailed": 3,
+    "runtimeBlockedByBuild": 5,
+    "network": "Initial C# and Python image-metadata failures were retried. C# built successfully; Python then exposed its missing COPY source."
+  },
+  "limits": [
+    "No live CI/provider workflows were triggered for this API audit.",
+    "Default samples ran against a strict deterministic local fixture, not the public reference APIs.",
+    "GraphQL diagnostic overrides discovery and GRAPHQL_URL explicitly; gRPC explicit-discovery checks make no RPC.",
+    "Focused Node reporter/pattern probes reused baseline node_modules only after asserting identical package.json; original ZIPs were unchanged.",
+    "Not every reporter/pattern/CI combination was executed; the ZIP structural/options sweep has broader coverage than runtime checks.",
+    "Linux container checks ran only for the four successfully built images. Real gRPC transport, TLS/deadline/auth wire checks, alternate platform versions and reachability analysis remain unverified.",
+    "Early Node utility steps had an audit command-quoting error; corrected direct factory probes reproduced the actual Faker defect.",
+    "Antivirus interference remains unconfirmed. Initial local fixture execution-boundary failures were corrected and affected tests rerun."
+  ],
+  "openApi": {
+    "specUrl": "https://petstore.swagger.io/v2/swagger.json",
+    "zipCount": 9,
+    "renderedEndpointCountPerSuite": 20,
+    "runtimeNegativeControl": {
+      "pack": "api-javascript-supertest-jest-npm",
+      "expectedEndpoint404Responses": 20,
+      "testsReportedPassed": 20,
+      "discoveryOverride": true
+    },
+    "csharpCompilation": "failed: unsupported uppercase RestSharp enum members"
+  },
+  "evidenceRoots": [
+    "tmp/api-audit/20261026",
+    "tmp/api-audit/go-20261026",
+    "tmp/api-audit/openapi-20261026"
+  ],
+  "nextFixOrder": [
+    "Generation/CI validation and ZIP integrity",
+    "Default build/runtime defects, Faker and sample data",
+    "BDD and contract suites",
+    "Reporter adapters and actual report output",
+    "CI/Docker commands and clean-runner execution",
+    "Authentication, endpoints, timeout/cleanup behavior",
+    "Dependency upgrades and security rescan",
+    "Full supported option/runtime matrix and company-readiness review"
+  ]
+}

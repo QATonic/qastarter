@@ -2,6 +2,9 @@ package tests
 
 import (
 "testing"
+{{#if (eq reportingTool "allure")}}
+"time"
+{{/if}}
 "{{string projectName "double" "go"}}/pages"
 "{{string projectName "double" "go"}}/utils"
 
@@ -12,6 +15,9 @@ import (
 type LoginTestSuite struct {
 suite.Suite
 Driver *utils.Driver
+{{#if (eq reportingTool "allure")}}
+Started time.Time
+{{/if}}
 }
 
 func (suite *LoginTestSuite) SetupSuite() {
@@ -23,6 +29,9 @@ suite.Driver.Close()
 }
 
 func (suite *LoginTestSuite) SetupTest() {
+{{#if (eq reportingTool "allure")}}
+suite.Started = time.Now()
+{{/if}}
 suite.Driver.Page.Goto(utils.BaseURL)
 }
 
@@ -44,3 +53,10 @@ assert.Contains(suite.T(), loginPage.GetErrorMessage(), "Epic sadface")
 func TestLoginSuite(t *testing.T) {
 suite.Run(t, new(LoginTestSuite))
 }
+{{#if (eq reportingTool "allure")}}
+func (suite *LoginTestSuite) AfterTest(suiteName, testName string) {
+    if err := utils.WriteAllureResult(suiteName, testName, suite.Started, suite.T().Failed()); err != nil {
+        suite.T().Errorf("Allure report write failed: %v", err)
+    }
+}
+{{/if}}

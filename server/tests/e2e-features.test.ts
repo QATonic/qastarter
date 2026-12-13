@@ -557,14 +557,19 @@ describe('E2E Feature Integration Tests', () => {
         );
         expect(hasOpenApiTests).toBe(true);
 
-        // The OpenAPI test file should contain endpoint-specific content
+        // Endpoint-specific data lives in the generated contracts file; the Java
+        // test is a data-driven runner that loads it.
+        const contractsFile = files.find((f) => f.path.endsWith('openapi-contracts.json'));
+        expect(contractsFile).toBeDefined();
+        const contracts = JSON.parse(contractsFile!.content as string) as Array<{ name: string }>;
+        expect(contracts.map((c) => c.name)).toEqual(
+          expect.arrayContaining(['GET /pets', 'POST /pets'])
+        );
+
         const openApiFile = files.find(
           (f) => f.path.toLowerCase().includes('openapi') && f.path.endsWith('.java')
         );
-        if (openApiFile) {
-          expect(openApiFile.content).toContain('listPets');
-          expect(openApiFile.content).toContain('createPet');
-        }
+        expect(openApiFile?.content).toContain('openapi-contracts.json');
       });
 
       it('generates project WITHOUT OpenAPI tests when no endpoints', async () => {

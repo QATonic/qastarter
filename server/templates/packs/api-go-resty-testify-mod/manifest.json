@@ -16,15 +16,16 @@
       "allure"
     ],
     "cicdTools": [
-      "jenkins",
       "github-actions",
       "gitlab-ci",
-      "azure-devops"
+      "azure-devops",
+      "circleci",
+      "jenkins"
     ],
     "testingPatterns": []
   },
   "toolVersions": {
-    "go": "1.21+",
+    "go": "1.26.0",
     "resty": "v2.11.0",
     "testify": "v1.8.4"
   },
@@ -151,6 +152,31 @@
       "isTemplate": true,
       "conditional": {
         "hasOpenApiEndpoints": true
+      }
+    },
+    {
+      "path": ".circleci/config.yml",
+      "isTemplate": true,
+      "conditional": {
+        "cicdTool": "circleci"
+      }
+    },
+    {
+      "path": ".dockerignore",
+      "isTemplate": false
+    },
+    {
+      "path": "openapi-contracts.json",
+      "isTemplate": true,
+      "conditional": {
+        "hasOpenApiEndpoints": true
+      }
+    },
+    {
+      "path": "utils/allure.go",
+      "isTemplate": true,
+      "conditional": {
+        "reportingTool": "allure"
       }
     }
   ],

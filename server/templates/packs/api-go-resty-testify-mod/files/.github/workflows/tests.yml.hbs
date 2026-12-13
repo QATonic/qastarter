@@ -1,24 +1,20 @@
-name: Go API Tests
-
+name: API tests
 on:
   push:
-    branches: [ main, master ]
+    branches: [main, develop]
   pull_request:
-    branches: [ main, master ]
-
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v3
-
-      - name: Set up Go
-        uses: actions/setup-go@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
         with:
-          go-version: '1.21'
-
-      - name: Install dependencies
-        run: go mod download
-
-      - name: Run Tests
-        run: go test ./tests/... -v
+          go-version: '1.26'
+          cache: false
+      - run: go mod tidy && go test ./... -run "^$"
+      - run: go test -v ./...

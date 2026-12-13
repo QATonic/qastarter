@@ -28,9 +28,10 @@
     ]
   },
   "toolVersions": {
-    "node": "18+",
+    "node": "24",
     "selenium": "4.16.0",
-    "jest": "29.7.0"
+    "jest": "29.7.0",
+    "fakerJs": "10.6.0"
   },
   "files": [
     {
@@ -212,6 +213,17 @@
       "isTemplate": true,
       "conditional": {
         "cloudDeviceFarm": "saucelabs"
+      }
+    },
+    {
+      "path": "eslint.config.mjs",
+      "isTemplate": true
+    },
+    {
+      "path": "cucumber.js",
+      "isTemplate": true,
+      "conditional": {
+        "testingPattern": "bdd"
       }
     }
   ],

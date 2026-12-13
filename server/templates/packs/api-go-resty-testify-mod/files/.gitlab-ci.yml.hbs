@@ -1,13 +1,7 @@
-image: golang:1.21
-
-stages:
-  - test
-
-test:
+image: golang:1.26-bookworm
+stages: [test]
+api-tests:
   stage: test
   script:
-    - go mod download
-    - go test ./tests/... -v
-  artifacts:
-    reports:
-      junit: report.xml
+    - "go mod tidy && go test ./... -run \"^$\""
+    - "go test -v ./..."

@@ -12,10 +12,11 @@
     "buildTool": "npm"
   },
   "toolVersions": {
-    "node": "18+",
+    "node": "24",
     "supertest": "6.3.3",
     "jest": "29.7.0",
-    "typescript": "5.3.0"
+    "typescript": "5.3.0",
+    "fakerJs": "10.6.0"
   },
   "files": [
     {
@@ -112,14 +113,6 @@
       "description": "Application settings"
     },
     {
-      "path": "config/pactBroker.ts",
-      "isTemplate": true,
-      "conditional": {
-        "testingPattern": "contract-testing"
-      },
-      "description": "Pact Broker configuration"
-    },
-    {
       "path": "core/ApiClient.ts",
       "isTemplate": true,
       "description": "API client wrapper"
@@ -189,30 +182,6 @@
       "description": "Pact consumer contract test"
     },
     {
-      "path": "tests/contracts/providerVerification.spec.ts",
-      "isTemplate": true,
-      "conditional": {
-        "testingPattern": "contract-testing"
-      },
-      "description": "Pact provider verification"
-    },
-    {
-      "path": "features/login.feature",
-      "isTemplate": true,
-      "conditional": {
-        "testingPattern": "bdd"
-      },
-      "description": "Login feature file"
-    },
-    {
-      "path": "step-definitions/loginSteps.ts",
-      "isTemplate": true,
-      "conditional": {
-        "testingPattern": "bdd"
-      },
-      "description": "Login step definitions"
-    },
-    {
       "path": ".circleci/config.yml",
       "isTemplate": true,
       "conditional": {
@@ -243,6 +212,42 @@
       "conditional": {
         "hasOpenApiEndpoints": true
       }
+    },
+    {
+      "path": ".dockerignore",
+      "isTemplate": false
+    },
+    {
+      "path": "openapi-contracts.json",
+      "isTemplate": true,
+      "conditional": {
+        "hasOpenApiEndpoints": true
+      }
+    },
+    {
+      "path": "tests/AuthTests.spec.ts",
+      "isTemplate": true
+    },
+    {
+      "path": "features/users.feature",
+      "isTemplate": true,
+      "conditional": {
+        "testingPattern": "bdd"
+      }
+    },
+    {
+      "path": "step-definitions/apiSteps.ts",
+      "isTemplate": true,
+      "conditional": {
+        "testingPattern": "bdd"
+      }
+    },
+    {
+      "path": "cucumber.cjs",
+      "isTemplate": true,
+      "conditional": {
+        "testingPattern": "bdd"
+      }
     }
   ],
   "directories": [
@@ -251,14 +256,15 @@
   ],
   "dynamicSupport": {
     "reportingTools": [
-      "allure"
+      "allure",
+      "jest-html-reporter"
     ],
     "cicdTools": [
-      "jenkins",
       "github-actions",
       "gitlab-ci",
       "azure-devops",
-      "circleci"
+      "circleci",
+      "jenkins"
     ],
     "testingPatterns": [
       "bdd",

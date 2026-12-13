@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>{{projectNamespace}}</RootNamespace>
+    <AssemblyName>{{projectNamespace}}</AssemblyName>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
@@ -24,13 +26,15 @@
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="8.0.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="8.0.0" />
 
+    <!-- Patched .NET 8 JSON dependency (including configuration transitive use). -->
+    <PackageReference Include="System.Text.Json" Version="8.0.6" />
     <!-- JSON -->
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
 
     {{#if (eq reportingTool "allure")}}
     <!-- Allure -->
-    <PackageReference Include="Allure.Net.Commons" Version="2.10.0" />
-    <PackageReference Include="Allure.NUnit" Version="2.10.0" />
+    <PackageReference Include="Allure.Net.Commons" Version="2.15.0" />
+    <PackageReference Include="Allure.NUnit" Version="2.15.0" />
     {{/if}}
     {{#if (eq testingPattern "bdd")}}
     <!-- SpecFlow BDD -->
@@ -46,6 +50,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="Data/**/*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Update="appsettings.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>

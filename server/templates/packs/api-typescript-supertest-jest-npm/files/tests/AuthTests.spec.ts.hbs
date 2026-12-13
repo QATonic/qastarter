@@ -1,0 +1,36 @@
+import { createServer } from "node:http";
+import type { Server } from "node:http";
+import { ApiClient } from "../core/ApiClient";
+let server: Server;
+let client: ApiClient;
+let baseUrl: string;
+
+describe('Authentication headers over HTTP', () => {
+  beforeAll(async () => {
+    server = createServer((request, response) => {
+      response.writeHead(200, { 'Content-Type': 'application/json' });
+      response.end(JSON.stringify(request.headers));
+    });
+    await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+    baseUrl = `http://127.0.0.1:${(server.address() as import('node:net').AddressInfo).port}`;
+  });
+  beforeEach(() => { client = new ApiClient(baseUrl); client.clearAuth(); });
+  afterAll(async () => { await new Promise<void>(resolve => server.close(() => resolve())); });
+  test('sends bearer authentication', async () => {
+    client.setAuthToken('fixture-token');
+    expect((await client.get('/headers')).body.authorization).toBe('Bearer fixture-token');
+  });
+  test('sends a custom API key', async () => {
+    client.setApiKey('fixture-key', 'X-Test-Key');
+    expect((await client.get('/headers')).body['x-test-key']).toBe('fixture-key');
+  });
+  test('sends basic authentication', async () => {
+    client.setBasicAuth('fixture', 'password');
+    expect((await client.get('/headers')).body.authorization).toBe('Basic ' + Buffer.from('fixture:password').toString('base64'));
+  });
+  test('clears bearer and API-key authentication', async () => {
+    client.setAuthToken('fixture-token'); client.setApiKey('fixture-key'); client.clearAuth();
+    const response = await client.get('/headers');
+    expect(response.body.authorization).toBeUndefined(); expect(response.body['x-api-key']).toBeUndefined();
+  });
+});

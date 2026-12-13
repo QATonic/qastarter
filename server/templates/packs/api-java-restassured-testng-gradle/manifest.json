@@ -19,7 +19,10 @@
     "java": "11",
     "gradle": "8.5",
     "restassured": "5.4.0",
-    "testng": "7.8.0"
+    "testng": "7.8.0",
+    "jackson": "2.22.3",
+    "log4j": "2.26.1",
+    "pact": "4.6.21"
   },
   "files": [
     {
@@ -323,15 +326,6 @@
       "description": "Cucumber TestNG runner"
     },
     {
-      "path": "src/test/java/{{packagePath}}/steps/AuthenticationSteps.java",
-      "template": "src/test/java/{{packagePath}}/steps/AuthenticationSteps.java.hbs",
-      "isTemplate": true,
-      "conditional": {
-        "testingPattern": "bdd"
-      },
-      "description": "Authentication step definitions"
-    },
-    {
       "path": "src/test/java/{{packagePath}}/steps/UserAPISteps.java",
       "template": "src/test/java/{{packagePath}}/steps/UserAPISteps.java.hbs",
       "isTemplate": true,
@@ -377,15 +371,6 @@
       "description": "API tests TestNG suite"
     },
     {
-      "path": "src/test/resources/features/authentication.feature",
-      "template": "src/test/resources/features/authentication.feature.hbs",
-      "isTemplate": true,
-      "conditional": {
-        "testingPattern": "bdd"
-      },
-      "description": "Authentication BDD feature"
-    },
-    {
       "path": "src/test/resources/features/users.feature",
       "template": "src/test/resources/features/users.feature.hbs",
       "isTemplate": true,
@@ -425,6 +410,17 @@
       "conditional": {
         "hasOpenApiEndpoints": true
       }
+    },
+    {
+      "path": ".dockerignore",
+      "isTemplate": false
+    },
+    {
+      "path": "src/test/resources/openapi-contracts.json",
+      "isTemplate": true,
+      "conditional": {
+        "hasOpenApiEndpoints": true
+      }
     }
   ],
   "directories": [
@@ -445,11 +441,11 @@
       "testng-reports"
     ],
     "cicdTools": [
-      "jenkins",
       "github-actions",
       "gitlab-ci",
       "azure-devops",
-      "circleci"
+      "circleci",
+      "jenkins"
     ],
     "testingPatterns": [
       "fluent",

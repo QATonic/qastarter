@@ -11,8 +11,10 @@
     "maven": "3.9.0",
     "rest-assured": "5.4.0",
     "testng": "7.8.0",
-    "jackson": "2.16.0",
-    "cucumber": "7.15.0"
+    "jackson": "2.22.3",
+    "cucumber": "7.15.0",
+    "log4j": "2.26.1",
+    "pact": "4.6.21"
   },
   "dependencies": {
     "rest-assured": "5.4.0",
@@ -180,14 +182,6 @@
       }
     },
     {
-      "path": "src/test/java/{{packagePath}}/steps/AuthenticationSteps.java",
-      "template": "src/test/java/{{packagePath}}/steps/AuthenticationSteps.java.hbs",
-      "isTemplate": true,
-      "conditional": {
-        "testingPattern": "bdd"
-      }
-    },
-    {
       "path": "src/test/java/{{packagePath}}/runners/TestRunner.java",
       "template": "src/test/java/{{packagePath}}/runners/TestRunner.java.hbs",
       "isTemplate": true,
@@ -198,14 +192,6 @@
     {
       "path": "src/test/resources/features/users.feature",
       "template": "src/test/resources/features/users.feature.hbs",
-      "isTemplate": true,
-      "conditional": {
-        "testingPattern": "bdd"
-      }
-    },
-    {
-      "path": "src/test/resources/features/authentication.feature",
-      "template": "src/test/resources/features/authentication.feature.hbs",
       "isTemplate": true,
       "conditional": {
         "testingPattern": "bdd"
@@ -339,6 +325,31 @@
       "conditional": {
         "hasOpenApiEndpoints": true
       }
+    },
+    {
+      "path": ".dockerignore",
+      "isTemplate": false
+    },
+    {
+      "path": "src/test/resources/openapi-contracts.json",
+      "isTemplate": true,
+      "conditional": {
+        "hasOpenApiEndpoints": true
+      }
+    },
+    {
+      "path": "src/test/java/{{packagePath}}/contracts/UserConsumerPactTest.java",
+      "isTemplate": true,
+      "conditional": {
+        "testingPattern": "contract-testing"
+      }
+    },
+    {
+      "path": "src/test/java/{{packagePath}}/contracts/ProviderVerificationTest.java",
+      "isTemplate": true,
+      "conditional": {
+        "testingPattern": "contract-testing"
+      }
     }
   ],
   "supportedCombination": {
@@ -355,15 +366,16 @@
       "extent-reports"
     ],
     "cicdTools": [
-      "jenkins",
       "github-actions",
       "gitlab-ci",
       "azure-devops",
-      "circleci"
+      "circleci",
+      "jenkins"
     ],
     "testingPatterns": [
       "fluent",
-      "bdd"
+      "bdd",
+      "contract-testing"
     ]
   }
 }

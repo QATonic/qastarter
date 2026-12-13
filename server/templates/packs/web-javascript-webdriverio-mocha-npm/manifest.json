@@ -165,6 +165,17 @@
       "conditional": {
         "cloudDeviceFarm": "saucelabs"
       }
+    },
+    {
+      "path": "eslint.config.mjs",
+      "isTemplate": true
+    },
+    {
+      "path": "cucumber.cjs",
+      "isTemplate": true,
+      "conditional": {
+        "testingPattern": "bdd"
+      }
     }
   ],
   "directories": [
@@ -186,5 +197,9 @@
     "testingPatterns": [
       "bdd"
     ]
+  },
+  "toolVersions": {
+    "node": "24",
+    "fakerJs": "10.6.0"
   }
 }

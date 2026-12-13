@@ -15,6 +15,13 @@ addopts =
     --tb=short
     --html=reports/report.html
     --self-contained-html
+{{#if (eq reportingTool "allure")}}
+    --alluredir=allure-results
+{{/if}}
+{{#if (eq reportingTool "pytest-json")}}
+    --json-report
+    --json-report-file=reports/report.json
+{{/if}}
 log_cli = true
 log_cli_level = INFO
 log_cli_format = %(asctime)s [%(levelname)s] %(message)s

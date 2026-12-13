@@ -12,8 +12,8 @@ namespace {{projectNamespace}}.Config
 
         public static ConfigReader Instance => _instance.Value;
 
-        public string BaseUrl => Get("BaseUrl", "{{string baseUrl "double" "cs"}}");
-        public int Timeout => GetInt("Timeout", 30);
+        public string BaseUrl => Environment.GetEnvironmentVariable("BASE_URL") ?? Get("BaseUrl", "{{string baseUrl "double" "cs"}}");
+        public int Timeout => int.TryParse(Environment.GetEnvironmentVariable("TIMEOUT"), out var timeout) ? timeout : GetInt("Timeout", 30);
         public string ContentType => Get("ContentType", "application/json");
 
         private ConfigReader()
@@ -21,8 +21,8 @@ namespace {{projectNamespace}}.Config
             var env = Environment.GetEnvironmentVariable("ENV") ?? "dev";
             _config = new ConfigurationBuilder()
                 .SetBasePath(Directory.GetCurrentDirectory())
-                .AddJsonFile($"appsettings.{env}.json", optional: true)
                 .AddJsonFile("appsettings.json", optional: true)
+                .AddJsonFile($"appsettings.{env}.json", optional: true)
                 .AddEnvironmentVariables()
                 .Build();
             Console.WriteLine($"[Config] Environment: {env}, Base URL: {BaseUrl}");

@@ -1,0 +1,45 @@
+package utils
+
+import (
+    "crypto/rand"
+    "encoding/json"
+    "fmt"
+    "os"
+    "path/filepath"
+    "time"
+)
+
+// WriteAllureResult connects Testify callbacks to Allure's result-file format.
+// https://allurereport.org/docs/how-it-works-test-result-file/
+func WriteAllureResult(suiteName, testName string, started time.Time, failed bool) error {
+    directory := os.Getenv("ALLURE_RESULTS_DIR")
+    if directory == "" {
+        root, err := os.Getwd()
+        if err != nil { return err }
+        for {
+            if _, err := os.Stat(filepath.Join(root, "go.mod")); err == nil { break }
+            parent := filepath.Dir(root)
+            if parent == root { return fmt.Errorf("cannot locate module root for Allure results") }
+            root = parent
+        }
+        directory = filepath.Join(root, "allure-results")
+    }
+    if err := os.MkdirAll(directory, 0755); err != nil { return err }
+    id := make([]byte, 16)
+    if _, err := rand.Read(id); err != nil { return err }
+    uuid := fmt.Sprintf("%x-%x-%x-%x-%x", id[:4], id[4:6], id[6:8], id[8:10], id[10:])
+    status := "passed"
+    if failed { status = "failed" }
+    result := map[string]interface{}{
+        "uuid": uuid, "name": testName, "fullName": suiteName + "." + testName,
+        "status": status, "stage": "finished", "start": started.UnixMilli(), "stop": time.Now().UnixMilli(),
+        "labels": []map[string]string{
+            {"name": "framework", "value": "testify"},
+            {"name": "language", "value": "go"},
+            {"name": "suite", "value": suiteName},
+        },
+    }
+    data, err := json.MarshalIndent(result, "", "  ")
+    if err != nil { return err }
+    return os.WriteFile(filepath.Join(directory, uuid + "-result.json"), data, 0644)
+}

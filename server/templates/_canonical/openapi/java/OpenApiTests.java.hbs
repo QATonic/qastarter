@@ -1,53 +1,42 @@
 package {{javaPackage}}.tests;
 
-import io.restassured.RestAssured;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.restassured.response.Response;
-import org.testng.annotations.BeforeClass;
+import io.restassured.specification.RequestSpecification;
+import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
+import {{javaPackage}}.core.BaseTest;
+import static org.testng.Assert.*;
+import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchema;
 
-import static io.restassured.RestAssured.given;
-import static org.testng.Assert.assertTrue;
-
-/**
- * Auto-generated API tests from OpenAPI specification.
- * Each test validates a single endpoint's basic contract (status code + response).
- */
-public class OpenApiTests {
-
-    @BeforeClass
-    public void setup() {
-        RestAssured.baseURI = "{{baseUrl}}";
+public class OpenApiTests extends BaseTest {
+    @DataProvider(name = "openApiContracts")
+    public Object[][] contracts() throws Exception {
+        try (var stream = getClass().getResourceAsStream("/openapi-contracts.json")) {
+            if (stream == null) throw new IllegalStateException("Missing OpenAPI contract data");
+            JsonNode data = new ObjectMapper().readTree(stream);
+            Object[][] rows = new Object[data.size()][1];
+            for (int i = 0; i < data.size(); i++) rows[i][0] = data.get(i);
+            return rows;
+        }
     }
 
-{{#each openApiEndpoints}}
-    /**
-     * {{summary}}
-     * {{method}} {{path}}
-     */
-    @Test(description = "{{method}} {{path}} — {{summary}}")
-    public void test{{@index}}_{{operationId}}() {
-        Response response = given()
-{{#each parameters}}
-{{#if (eq in "query")}}
-            .queryParam("{{name}}", "test-value")
-{{/if}}
-{{#if (eq in "header")}}
-            .header("{{name}}", "test-value")
-{{/if}}
-{{/each}}
-{{#if requestBody}}
-            .contentType("{{requestBody.contentType}}")
-            .body("{}")
-{{/if}}
-        .when()
-            .{{lowerCase method}}("{{path}}")
-        .then()
-            .extract().response();
-
-        int statusCode = response.getStatusCode();
-        assertTrue(statusCode >= 200 && statusCode < 500,
-            "Expected success/client status but got " + statusCode);
+    @Test(dataProvider = "openApiContracts")
+    public void verifiesDeclaredSuccessResponse(JsonNode contract) {
+        RequestSpecification call = api.request();
+        contract.get("headers").fields().forEachRemaining(entry -> call.header(entry.getKey(), entry.getValue().asText()));
+        if (!contract.get("body").isNull()) {
+            if ("application/x-www-form-urlencoded".equals(contract.path("contentType").asText()))
+                contract.get("body").fields().forEachRemaining(entry -> call.formParam(entry.getKey(), entry.getValue().asText()));
+            else call.body(contract.get("body").toString());
+        }
+        Response response = call.request(contract.get("method").asText(), contract.get("path").asText());
+        boolean allowed = false;
+        for (JsonNode status : contract.get("expectedStatuses")) if (status.asInt() == response.statusCode()) allowed = true;
+        assertTrue(allowed, contract.get("name").asText() + ": unexpected HTTP " + response.statusCode());
+        JsonNode schema = contract.get("schemas").get(String.valueOf(response.statusCode()));
+        if (schema == null) schema = contract.get("schemas").get("2XX");
+        if (schema != null) response.then().body(matchesJsonSchema(schema.toString()));
     }
-
-{{/each}}
 }

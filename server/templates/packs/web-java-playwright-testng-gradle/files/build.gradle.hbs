@@ -54,6 +54,8 @@ threadCount = project.hasProperty('threadCount') ? project.property('threadCount
 }
 
 dependencies {
+implementation platform('com.fasterxml.jackson:jackson-bom:2.22.3')
+implementation platform('io.opentelemetry:opentelemetry-bom:1.62.0')
 // Playwright
 implementation "com.microsoft.playwright:playwright:${playwrightVersion}"
 
@@ -85,9 +87,9 @@ implementation "org.apache.logging.log4j:log4j-api:${log4jVersion}"
 implementation "org.apache.logging.log4j:log4j-slf4j-impl:${log4jVersion}"
 
 // JSON Processing
-implementation "com.fasterxml.jackson.core:jackson-core:${jacksonVersion}"
-implementation "com.fasterxml.jackson.core:jackson-databind:${jacksonVersion}"
-implementation "com.fasterxml.jackson.core:jackson-annotations:${jacksonVersion}"
+implementation "com.fasterxml.jackson.core:jackson-core"
+implementation "com.fasterxml.jackson.core:jackson-databind"
+implementation "com.fasterxml.jackson.core:jackson-annotations"
 implementation "com.google.code.gson:gson:${gsonVersion}"
 
 // CSV Processing
@@ -163,7 +165,7 @@ delete fileTree(dir: "test-output", include: "**/*")
 }
 
 // Task to install Playwright browsers
-task installPlaywrightBrowsers(type: JavaExec) {
+task installPlaywright(type: JavaExec) {
 classpath = sourceSets.main.runtimeClasspath
 mainClass = 'com.microsoft.playwright.CLI'
 args = ['install', '--with-deps']
@@ -220,14 +222,8 @@ distributionType = Wrapper.DistributionType.BIN
 }
 {{#if (eq reportingTool "allure")}}
 
-// Allure configuration
+// Allure report generation; adapter dependencies are declared above.
 allure {
-version = '{{string toolVersions.allure "single" "gradle"}}'
-autoconfigure = true
-aspectjweaver = true
-
-useTestNG {
-version = '{{string toolVersions.allure "single" "gradle"}}'
-}
+    version = '{{string toolVersions.allure "single" "gradle"}}'
 }
 {{/if}}

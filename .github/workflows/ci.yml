@@ -120,7 +120,9 @@ jobs:
   # Required browser and API integration tests
   e2e:
     name: E2E Tests (${{ matrix.browser }})
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest moved to 26.04, which Playwright 1.58 cannot
+    # install browser dependencies for.
+    runs-on: ubuntu-24.04
     needs: [test]
 
     strategy:
@@ -266,8 +268,9 @@ jobs:
             setupJava: 'false'
             verify: |
               npm install --no-audit --no-fund --prefer-offline
-              # WebdriverIO projects ship with a wdio.conf — just verify deps resolve
-              node -e "require('@wdio/cli/package.json')"
+              # WebdriverIO projects ship with a wdio.conf: verify the CLI loads.
+              # (@wdio/cli no longer exports its package.json.)
+              npx wdio --version
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
@@ -275,7 +278,8 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          # Generated projects target Node 24 (WebdriverIO 10.x needs >=22.19).
+          node-version: '24'
           cache: 'npm'
 
       - name: Setup Python

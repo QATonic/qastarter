@@ -24,6 +24,7 @@ public class TestWatcher implements org.junit.jupiter.api.extension.TestWatcher 
 {{#if (eq reportingTool "extent-reports")}}
         if (ExtentManager.getTest() != null) {
             ExtentManager.getTest().log(Status.PASS, "Test passed");
+            ExtentManager.flush();
         }
 {{/if}}
     }
@@ -38,6 +39,7 @@ public class TestWatcher implements org.junit.jupiter.api.extension.TestWatcher 
 {{#if (eq reportingTool "extent-reports")}}
         if (ExtentManager.getTest() != null) {
             ExtentManager.getTest().log(Status.FAIL, cause.getMessage());
+            ExtentManager.flush();
             if (screenshotPath != null) {
                 ExtentManager.getTest().addScreenCaptureFromPath(screenshotPath);
             }

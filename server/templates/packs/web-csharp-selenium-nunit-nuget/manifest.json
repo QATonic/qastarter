@@ -222,6 +222,21 @@
       "conditional": {
         "cloudDeviceFarm": "saucelabs"
       }
+    },
+    {
+      "path": "Features/AllureFeature.cs",
+      "isTemplate": true,
+      "conditional": {
+        "testingPattern": "bdd",
+        "reportingTool": "allure"
+      }
+    },
+    {
+      "path": "Utils/ExtentReporting.cs",
+      "isTemplate": true,
+      "conditional": {
+        "reportingTool": "extent-reports"
+      }
     }
   ],
   "directories": [

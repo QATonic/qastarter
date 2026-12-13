@@ -1,10 +1,14 @@
 {
 "name": "{{string artifactId "double" "json"}}",
 "version": "1.0.0",
+"engines": { "node": ">=24" },
 "description": "{{string projectName "double" "json"}} - Selenium JavaScript Automation Framework",
 "main": "index.js",
 "scripts": {
-"test": "{{#if (eq cloudDeviceFarm "browserstack")}}browserstack-node-sdk jest{{else}}jest{{/if}}",
+{{#if (eq testingPattern "bdd")}}
+"test:bdd": "cucumber-js",
+{{/if}}
+"test": "{{#if (eq testingPattern "bdd")}}cucumber-js{{else}}{{#if (eq cloudDeviceFarm "browserstack")}}browserstack-node-sdk jest{{else}}jest{{/if}}{{/if}}",
 "test:local": "jest",
 "test:ci": "jest --ci",
 "lint": "eslint .",
@@ -14,13 +18,22 @@
 "selenium-webdriver": "^4.16.0",
 "dotenv": "^16.3.0"
 },
-"devDependencies": { {{!-- User-picked deps from QAStarter dependency search --}}{{#each userDependencies.npm}}"{{string name "double" "json"}}": "{{string version "double" "json"}}",{{/each}}
+"devDependencies": {
+{{#if (eq testingPattern "bdd")}}
+"@cucumber/cucumber": "^11.0.0",
+{{#if (eq reportingTool "allure")}}
+"allure-cucumberjs": "^3.0.0",
+{{/if}}
+{{/if}}
+"@eslint/js": "^10.0.1",
+"eslint": "^10.13.0",{{!-- User-picked deps from QAStarter dependency search --}}{{#each userDependencies.npm}}"{{string name "double" "json"}}": "{{string version "double" "json"}}",{{/each}}
 {{#if utilities.faker}}
 "@faker-js/faker": "^{{string toolVersions.fakerJs "double" "json"}}",
 {{/if}}
 "jest": "^29.7.0",
+"jest-environment-node": "^29.7.0",
 "prettier": "^3.2.4"{{#if (eq reportingTool "allure")}},
-"allure-jest": "^2.15.1",
+"allure-jest": "^3.14.0",
 "allure-commandline": "^2.27.0"{{/if}}{{#if (eq cloudDeviceFarm "browserstack")}},
 "browserstack-node-sdk": "^1.34.15"{{/if}}
 }

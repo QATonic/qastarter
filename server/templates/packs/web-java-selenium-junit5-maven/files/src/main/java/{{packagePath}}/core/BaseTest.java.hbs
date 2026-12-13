@@ -7,6 +7,10 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+{{#if (eq reportingTool "extent-reports")}}
+import org.junit.jupiter.api.TestInfo;
+import {{javaPackage}}.utils.ExtentManager;
+{{/if}}
 import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
@@ -35,7 +39,10 @@ public class BaseTest {
     }
 
     @BeforeEach
-    void setUp() {
+    void setUp({{#if (eq reportingTool "extent-reports")}}TestInfo testInfo{{/if}}) {
+{{#if (eq reportingTool "extent-reports")}}
+        ExtentManager.createTest(testInfo.getDisplayName(), "");
+{{/if}}
         Log.info("--- Test Setup Started ---");
         DriverManager.initializeDriver();
 

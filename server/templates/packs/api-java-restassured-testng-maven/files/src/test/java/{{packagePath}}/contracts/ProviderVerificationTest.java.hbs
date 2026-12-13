@@ -1,0 +1,48 @@
+package {{javaPackage}}.contracts;
+import au.com.dius.pact.provider.*;
+import com.sun.net.httpserver.HttpServer;
+import java.io.File;
+import java.net.URI;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.atomic.AtomicBoolean;
+import org.testng.annotations.Test;
+import static org.testng.Assert.*;
+
+public class ProviderVerificationTest {
+    @Test(dependsOnGroups="consumer-contract")
+    public void verifiesProviderAndRejectsBrokenResponses() throws Exception {
+        HttpServer server = null;
+        AtomicBoolean broken = new AtomicBoolean(false);
+        String address = System.getenv("PROVIDER_BASE_URL");
+        if (address == null || address.isBlank()) {
+            server = HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
+            server.createContext("/users/1", exchange -> {
+                byte[] body = (broken.get() ? "{\"id\":1}" : "{\"id\":1,\"email\":\"api@example.com\"}").getBytes(StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().set("Content-Type","application/json"); exchange.sendResponseHeaders(200,body.length);
+                try (var output=exchange.getResponseBody()) { output.write(body); }
+            });
+            server.start(); address="http://127.0.0.1:"+server.getAddress().getPort();
+        }
+        try {
+            URI uri = URI.create(address);
+            ProviderInfo provider = new ProviderInfo("UserProvider");
+            provider.setProtocol(uri.getScheme()); provider.setHost(uri.getHost());
+            provider.setPort(uri.getPort() < 0 ? ("https".equals(uri.getScheme()) ? 443 : 80) : uri.getPort());
+            provider.setPath(uri.getPath().isEmpty()?"/":uri.getPath());
+            provider.setupConsumerListFromPactFiles(new ConsumersGroup("local",new File("pacts")));
+            assertFalse(provider.getConsumers().isEmpty(),"No consumer contract files were generated");
+            ProviderVerifier verifier = new ProviderVerifier();
+            verifier.setReporters(java.util.Collections.emptyList());
+            verifier.setProjectHasProperty(name -> false);
+            var results=verifier.verifyProvider(provider);
+            assertFalse(results.isEmpty(),"No provider interactions were verified");
+            assertTrue(results.stream().allMatch(value -> value instanceof VerificationResult.Ok),results.toString());
+            if (server != null) {
+                broken.set(true);
+                var negative=verifier.verifyProvider(provider);
+                assertTrue(negative.stream().anyMatch(value -> value instanceof VerificationResult.Failed),"Broken response incorrectly passed provider verification");
+            }
+        } finally { if (server != null) server.stop(0); }
+    }
+}

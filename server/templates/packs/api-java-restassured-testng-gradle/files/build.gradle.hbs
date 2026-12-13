@@ -1,7 +1,7 @@
 plugins {
     id 'java'
 {{#if (eq reportingTool "allure")}}
-    id 'io.qameta.allure' version '{{string toolVersions.allure "single" "gradle"}}'
+    id 'io.qameta.allure' version '2.12.0'
 {{/if}}
 }
 
@@ -14,6 +14,21 @@ repositories {
 }
 
 dependencies {
+    implementation platform('com.fasterxml.jackson:jackson-bom:2.22.3')
+    implementation 'net.minidev:json-smart:2.6.0'
+    implementation 'org.mozilla:rhino:1.9.1'
+    implementation 'org.apache.commons:commons-lang3:3.18.0'
+    {{#if (eq testingPattern "bdd")}}
+    testImplementation 'io.cucumber:cucumber-java:7.15.0'
+    testImplementation 'io.cucumber:cucumber-testng:7.15.0'
+    {{#if (eq reportingTool "allure")}}testImplementation 'io.qameta.allure:allure-cucumber7-jvm:{{string toolVersions.allure "single" "gradle"}}'{{/if}}
+    {{/if}}
+    {{#if (eq testingPattern "contract-testing")}}
+    testImplementation 'au.com.dius.pact:consumer:4.6.21'
+    testImplementation 'au.com.dius.pact:provider:4.6.21'
+    {{/if}}
+    {{#if (eq reportingTool "extent-reports")}}implementation 'com.aventstack:extentreports:5.1.1'{{/if}}
+
     // RestAssured
     implementation 'io.rest-assured:rest-assured:{{string toolVersions.restassured "single" "gradle"}}'
     implementation 'io.rest-assured:json-path:{{string toolVersions.restassured "single" "gradle"}}'
@@ -24,19 +39,20 @@ dependencies {
     
     // JSON
     implementation 'com.google.code.gson:gson:{{string toolVersions.gson "single" "gradle"}}'
-    implementation 'com.fasterxml.jackson.core:jackson-databind:{{string toolVersions.jackson "single" "gradle"}}'
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
     implementation 'com.jayway.jsonpath:json-path:2.9.0'
     
 {{#if (eq reportingTool "allure")}}
     // Allure
+    implementation 'io.qameta.allure:allure-rest-assured:{{string toolVersions.allure "single" "gradle"}}'
     implementation 'io.qameta.allure:allure-testng:{{string toolVersions.allure "single" "gradle"}}'
 {{/if}}
 
     // Logging
     implementation 'org.slf4j:slf4j-simple:2.0.9'
     // Log4j2 (used by Log utility / log4j2.xml)
-    implementation 'org.apache.logging.log4j:log4j-core:2.22.0'
-    implementation 'org.apache.logging.log4j:log4j-api:2.22.0'
+    implementation 'org.apache.logging.log4j:log4j-core:2.26.1'
+    implementation 'org.apache.logging.log4j:log4j-api:2.26.1'
 {{#if userDependencies.hasMaven}}
 
 // User-picked dependencies (from QAStarter dependency search)
@@ -51,8 +67,18 @@ implementation '{{string group "single" "gradle"}}:{{string name "single" "gradl
 }
 
 test {
-    useTestNG()
+    useTestNG {
+        {{#if (eq testingPattern "bdd")}}
+        includeGroups 'cucumber'
+        {{else}}
+        suites 'src/test/resources/testng.xml'
+        {{/if}}
+    }
+    systemProperty 'pact.rootDir', file('pacts').absolutePath
     testLogging {
         events "passed", "skipped", "failed"
     }
 }
+{{#if (eq reportingTool "allure")}}
+allure { version = "{{string toolVersions.allure "double" "gradle"}}" }
+{{/if}}

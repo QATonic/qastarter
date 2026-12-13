@@ -1,30 +1,48 @@
 package tests
 
 import (
-	"net/http"
-	"testing"
-
-	"github.com/stretchr/testify/assert"
+    "encoding/json"
+    "os"
+    "strconv"
+    "testing"
+    "{{string projectName "double" "go"}}/client"
+    "github.com/santhosh-tekuri/jsonschema/v6"
 )
 
-// Auto-generated API tests from OpenAPI specification.
-// Each test validates a single endpoint's basic contract.
-
-const baseURL = "{{string baseUrl "double" "go"}}"
-
-{{#each openApiEndpoints}}
-func Test_{{operationId}}(t *testing.T) {
-	// {{comment method}} {{comment path}} — {{comment summary}}
-	req, err := http.NewRequest("{{string method "double" "go"}}", baseURL+"{{string path "double" "go"}}", nil)
-	assert.NoError(t, err)
-
-	client := &http.Client{}
-	resp, err := client.Do(req)
-	assert.NoError(t, err)
-	defer resp.Body.Close()
-
-	assert.GreaterOrEqual(t, resp.StatusCode, 200)
-	assert.Less(t, resp.StatusCode, 500)
+func TestOpenAPIContracts(t *testing.T) {
+    data, err := os.ReadFile("../openapi-contracts.json")
+    if err != nil { t.Fatal(err) }
+    var contracts []struct {
+        Name string `json:"name"`
+        Method string `json:"method"`
+        Path string `json:"path"`
+        Headers map[string]string `json:"headers"`
+        Body interface{} `json:"body"`
+        ExpectedStatuses []int `json:"expectedStatuses"`
+        Schemas map[string]interface{} `json:"schemas"`
+    }
+    if err := json.Unmarshal(data, &contracts); err != nil { t.Fatal(err) }
+    for _, contract := range contracts {
+        t.Run(contract.Name, func(t *testing.T) {
+            api := client.NewAPIClient()
+            call := api.Client.R().SetHeaders(contract.Headers)
+            if contract.Body != nil { call.SetBody(contract.Body) }
+            response, err := call.Execute(contract.Method, contract.Path)
+            if err != nil { t.Fatal(err) }
+            allowed := false
+            for _, status := range contract.ExpectedStatuses { if status == response.StatusCode() { allowed = true } }
+            if !allowed { t.Fatalf("unexpected HTTP %d", response.StatusCode()) }
+            schema, ok := contract.Schemas[strconv.Itoa(response.StatusCode())]
+            if !ok { schema, ok = contract.Schemas["2XX"] }
+            if ok {
+                var value interface{}
+                if err := json.Unmarshal(response.Body(), &value); err != nil { t.Fatal(err) }
+                compiler := jsonschema.NewCompiler()
+                if err := compiler.AddResource("https://schema.example.test/response.json", schema); err != nil { t.Fatal(err) }
+                compiled, err := compiler.Compile("https://schema.example.test/response.json")
+                if err != nil { t.Fatal(err) }
+                if err := compiled.Validate(value); err != nil { t.Fatal(err) }
+            }
+        })
+    }
 }
-
-{{/each}}

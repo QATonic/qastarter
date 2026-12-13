@@ -1,0 +1,43 @@
+using AventStack.ExtentReports;
+using AventStack.ExtentReports.Reporter;
+using NUnit.Framework;
+using NUnit.Framework.Interfaces;
+using System.Collections.Concurrent;
+
+[assembly: {{projectNamespace}}.Utils.ExtentReporting]
+
+namespace {{projectNamespace}}.Utils;
+
+public sealed class ExtentReportingAttribute : TestActionAttribute
+{
+    private static readonly object Gate = new();
+    private static readonly ConcurrentDictionary<string, ExtentTest> Tests = new();
+    private static readonly Lazy<ExtentReports> Report = new(() =>
+    {
+        var directory = Path.Combine(TestContext.CurrentContext.WorkDirectory, "reports");
+        Directory.CreateDirectory(directory);
+        var report = new ExtentReports();
+        report.AttachReporter(new ExtentSparkReporter(Path.Combine(directory, "ExtentReport.html")));
+        return report;
+    });
+
+    public override ActionTargets Targets => ActionTargets.Test;
+
+    public override void BeforeTest(ITest test)
+    {
+        lock (Gate) Tests[test.Id] = Report.Value.CreateTest(test.FullName);
+    }
+
+    public override void AfterTest(ITest test)
+    {
+        lock (Gate)
+        {
+            if (!Tests.TryRemove(test.Id, out var result)) return;
+            var context = TestContext.CurrentContext.Result;
+            if (context.Outcome.Status == TestStatus.Failed) result.Fail(context.Message ?? "Test failed");
+            else if (context.Outcome.Status == TestStatus.Skipped) result.Skip(context.Message ?? "Test skipped");
+            else result.Pass("Test passed");
+            Report.Value.Flush();
+        }
+    }
+}

@@ -1,9 +1,9 @@
 plugins {
 id("com.android.application") version "{{string toolVersions.androidGradlePlugin "double" "kts"}}"
 id("org.jetbrains.kotlin.android") version "{{string toolVersions.kotlin "double" "kts"}}"
-{{#eq reportingTool "allure"}}
-id("io.qameta.allure") version "{{string toolVersions.allure "double" "kts"}}"
-{{/eq}}
+{{#if (eq reportingTool "allure")}}
+id("io.qameta.allure") version "{{string toolVersions.allureGradlePlugin "double" "kts"}}"
+{{/if}}
 }
 
 android {
@@ -68,8 +68,21 @@ androidTestRuntimeOnly("de.mannodermaus.junit5:android-test-runner:1.4.0")
 // Coroutines for async testing
 androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
 
-{{#eq reportingTool "allure"}}
-// Allure
-androidTestImplementation("io.qameta.allure:allure-kotlin-android:{{string toolVersions.allure "double" "kts"}}")
-{{/eq}}
+{{#if (eq reportingTool "allure")}}
+// Allure (allure-kotlin is versioned separately from the Allure report)
+androidTestImplementation("io.qameta.allure:allure-kotlin-android:{{string toolVersions.allureKotlin "double" "kts"}}")
+{{/if}}
 }
+{{#if (eq reportingTool "allure")}}
+
+allure {
+// Allure report (commandline) version used by allureReport / allureServe
+version.set("{{string toolVersions.allure "double" "kts"}}")
+adapter {
+// Results come from allure-kotlin-android on the device. Turn off the JVM
+// adapters (allure-junit4/junit5 + AspectJ) the plugin would otherwise
+// attach to junit:junit and the JUnit Platform on every test classpath.
+frameworks.configureEach { enabled.set(false) }
+}
+}
+{{/if}}

@@ -19,7 +19,7 @@ await LoginPage.open();
 await LoginPage.login(user.username, user.password);
 
 if (user.username === "{{string testUsername "double" "ts"}}") {
-await expect(browser).toHaveUrlContaining('inventory');
+await expect(browser).toHaveUrl(expect.stringContaining('inventory'));
 } else {
 await expect(LoginPage.flashMessage).toBeDisplayed();
 }
@@ -36,7 +36,7 @@ it("should login successfully with valid credentials", async () => {
 await LoginPage.login(validUser.username, validUser.password);
 
 // SauceDemo success check
-await expect(browser).toHaveUrlContaining('inventory');
+await expect(browser).toHaveUrl(expect.stringContaining('inventory'));
 await expect(LoginPage.flashMessage).not.toBeDisplayed();
 });
 
@@ -45,6 +45,6 @@ await LoginPage.login(invalidUser.username, invalidUser.password);
 
 // SauceDemo error check
 await expect(LoginPage.flashMessage).toBeDisplayed();
-await expect(LoginPage.flashMessage).toHaveTextContaining('Epic sadface');
+await expect(LoginPage.flashMessage).toHaveText(expect.stringContaining('Epic sadface'));
 });
 });

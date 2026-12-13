@@ -1,9 +1,8 @@
 import dotenv from 'dotenv';
-import type { Options } from '@wdio/types';
 
 dotenv.config();
 
-export const config: Options.Testrunner = {
+export const config: WebdriverIO.Config = {
   runner: 'local',
   specs: ['./test/specs/**/*.ts'],
   exclude: [],

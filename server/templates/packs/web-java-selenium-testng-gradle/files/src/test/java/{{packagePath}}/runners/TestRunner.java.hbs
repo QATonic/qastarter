@@ -16,7 +16,8 @@ import org.testng.annotations.DataProvider;
         "pretty",
         "html:target/cucumber-reports/cucumber.html",
         "json:target/cucumber-reports/cucumber.json",
-        "junit:target/cucumber-reports/cucumber.xml"
+        "junit:target/cucumber-reports/cucumber.xml"{{#if (eq reportingTool "allure")}},
+        "io.qameta.allure.cucumber7jvm.AllureCucumber7Jvm"{{/if}}
     },
     monochrome = true,
     tags = ""

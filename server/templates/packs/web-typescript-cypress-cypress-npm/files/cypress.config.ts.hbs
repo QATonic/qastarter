@@ -1,7 +1,6 @@
 import { defineConfig } from "cypress";
 
 export default defineConfig({
-  allowCypressEnv: true,
 {{#if (eq reportingTool "mochawesome")}}
 reporter: 'mochawesome',
 reporterOptions: { reportDir: 'cypress/results', overwrite: false, html: true, json: true },

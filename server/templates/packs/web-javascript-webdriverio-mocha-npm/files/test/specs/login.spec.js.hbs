@@ -21,13 +21,13 @@ await LoginPage.open();
 it("should login successfully", async () => {
 await LoginPage.login(validUser.username, validUser.password);
 // SauceDemo successful login goes to inventory, no flash message usually, or we check URL
-await expect(browser).toHaveUrlContaining('inventory');
+await expect(browser).toHaveUrl(expect.stringContaining('inventory'));
 });
 
 it("should show error with invalid credentials", async () => {
 await LoginPage.login(invalidUser.username, invalidUser.password);
 await expect(LoginPage.flashMessage).toBeDisplayed();
-await expect(LoginPage.flashMessage).toHaveTextContaining('Epic sadface');
+await expect(LoginPage.flashMessage).toHaveText(expect.stringContaining('Epic sadface'));
 });
 
 {{#if utilities.dataProvider}}
@@ -44,7 +44,7 @@ await LoginPage.open();
 await LoginPage.login(user.username, user.password);
 
 if (user.username === "{{string testUsername "double" "js"}}") {
-await expect(browser).toHaveUrlContaining('inventory');
+await expect(browser).toHaveUrl(expect.stringContaining('inventory'));
 } else {
 await expect(LoginPage.flashMessage).toBeDisplayed();
 }

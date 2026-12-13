@@ -2,7 +2,7 @@ plugins {
 id 'java'
 id 'jacoco'
 {{#if (eq reportingTool "allure")}}
-id 'io.qameta.allure' version '2.11.2' apply false
+id 'io.qameta.allure' version '2.12.0'
 {{/if}}
 id 'com.diffplug.spotless' version '6.25.0'
 }
@@ -227,3 +227,10 @@ allure {
     version = '{{string toolVersions.allure "single" "gradle"}}'
 }
 {{/if}}
+
+// These suites exercise live systems whose state Gradle cannot see as task
+// inputs, so always execute them instead of reusing up-to-date or cached results.
+tasks.withType(Test).configureEach {
+    outputs.upToDateWhen { false }
+    outputs.cacheIf { false }
+}

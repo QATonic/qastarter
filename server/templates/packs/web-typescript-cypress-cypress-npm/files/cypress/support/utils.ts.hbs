@@ -2,6 +2,9 @@
  * Utility functions for Cypress tests.
  */
 
+// Token from loginViaApi(), reused by authenticatedRequest().
+let storedAuthToken: string | null = null;
+
 /**
  * Logger utility for consistent test logging
  */
@@ -15,7 +18,7 @@ export const Logger = {
   },
 
   debug: (message: string): void => {
-    if (Cypress.env('DEBUG')) {
+    if (Cypress.expose('DEBUG')) {
       cy.log(`🔍 DEBUG: ${message}`);
     }
   },
@@ -109,7 +112,7 @@ export const ApiUtils = {
     body: object | null = null,
     token: string | null = null
   ): Cypress.Chainable<Cypress.Response<T>> => {
-    const authToken = token || Cypress.env('authToken');
+    const authToken = token || storedAuthToken;
 
     return cy.request({
       method,
@@ -126,11 +129,11 @@ export const ApiUtils = {
   loginViaApi: (username: string, password: string): Cypress.Chainable<string> => {
     return cy.request({
       method: 'POST',
-      url: `${Cypress.env('apiUrl')}/auth/login`,
+      url: `${Cypress.expose('apiUrl')}/auth/login`,
       body: { username, password }
     }).then((response) => {
       const token = response.body.token || response.body.accessToken;
-      Cypress.env('authToken', token);
+      storedAuthToken = token;
       return token;
     });
   }

@@ -11,5 +11,7 @@ RUN npm install --no-audit --no-fund
 COPY . .
 RUN npx tsc --noEmit
 ENV HEADLESS=true
+ENV CHROME_BIN=/usr/bin/chromium
+ENV CHROMEDRIVER_PATH=/usr/bin/chromedriver
 ENV CI=true
 CMD ["npm", "test"]

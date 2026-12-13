@@ -1,10 +1,16 @@
-version: '3'
+# {{projectName}} - Docker Compose for Playwright Go tests
+
+version: '3.8'
+
 services:
-test-runner:
-build: .
-environment:
-- HEADLESS=true
-volumes:
-- ./logs:/app/logs
-- ./reports:/app/reports
-- ./screenshots:/app/screenshots
+  test-runner:
+    build: .
+    environment:
+      - HEADLESS=true
+    volumes:
+      - ./logs:/app/logs
+      - ./reports:/app/reports
+      - ./screenshots:/app/screenshots
+
+# Usage:
+# Build and run tests: docker compose up --build test-runner

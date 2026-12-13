@@ -1,7 +1,6 @@
 const { defineConfig } = require("cypress");
 
 module.exports = defineConfig({
-  allowCypressEnv: true,
 {{#if (eq reportingTool "mochawesome")}}
 reporter: 'mochawesome',
 reporterOptions: { reportDir: 'cypress/results', overwrite: false, html: true, json: true },

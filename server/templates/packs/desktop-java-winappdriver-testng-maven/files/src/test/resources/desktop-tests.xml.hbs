@@ -10,7 +10,7 @@
     
     <!-- Listeners -->
     <listeners>
-        <listener class-name="{{escapeXml groupId}}.listeners.TestListener"/>
+        <listener class-name="{{escapeXml packageName}}.listeners.TestListener"/>
     </listeners>
     
     <!-- Desktop Application Tests -->
@@ -26,9 +26,9 @@
             </run>
         </groups>
         <classes>
-            <class name="{{escapeXml groupId}}.tests.CalculatorTests"/>
-            <class name="{{escapeXml groupId}}.tests.NotepadTests"/>
-            <class name="{{escapeXml groupId}}.tests.WindowsIntegrationTests"/>
+            <class name="{{escapeXml packageName}}.tests.CalculatorTests"/>
+            <class name="{{escapeXml packageName}}.tests.NotepadTests"/>
+            <class name="{{escapeXml packageName}}.tests.WindowsIntegrationTests"/>
         </classes>
     </test>
     

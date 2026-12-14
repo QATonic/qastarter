@@ -5,6 +5,7 @@ import {
   sanitizeArtifactId,
   sanitizeFilePath,
   sanitizePackagePath,
+  toJavaPackageName,
   sanitizeTemplateValue,
   sanitizeXmlValue,
   sanitizeJsonValue,
@@ -73,6 +74,11 @@ describe('sanitizeGroupId', () => {
   it('should ensure segments start with letter', () => {
     expect(sanitizeGroupId('com.123example')).toBe('com.x123example');
     expect(sanitizeGroupId('1com.example')).toBe('x1com.example');
+  });
+
+  it('should keep hyphens and underscores, which are valid in coordinates', () => {
+    expect(sanitizeGroupId('com.my-company')).toBe('com.my-company');
+    expect(sanitizeGroupId('com.My_Corp')).toBe('com.my_corp');
   });
 
   it('should return default for empty/invalid input', () => {
@@ -155,6 +161,48 @@ describe('sanitizePackagePath', () => {
   it('should sanitize group ID before converting', () => {
     expect(sanitizePackagePath('Com.Example')).toBe('com/example');
     expect(sanitizePackagePath('com.123test')).toBe('com/x123test');
+  });
+
+  it('should use the derived package name', () => {
+    expect(sanitizePackagePath('com.my-company')).toBe('com/my_company');
+    expect(sanitizePackagePath('com.example.new')).toBe('com/example/new_');
+  });
+});
+
+describe('toJavaPackageName', () => {
+  it('should leave a valid package unchanged', () => {
+    expect(toJavaPackageName('com.example')).toBe('com.example');
+    expect(toJavaPackageName('org.company.project')).toBe('org.company.project');
+  });
+
+  it('should replace hyphens with underscores', () => {
+    expect(toJavaPackageName('com.my-company')).toBe('com.my_company');
+    expect(toJavaPackageName('io.qa-team.web-tests')).toBe('io.qa_team.web_tests');
+  });
+
+  it('should keep underscores', () => {
+    expect(toJavaPackageName('com.my_corp')).toBe('com.my_corp');
+  });
+
+  it('should suffix Java keywords and literals', () => {
+    expect(toJavaPackageName('com.example.new')).toBe('com.example.new_');
+    expect(toJavaPackageName('org.acme.int')).toBe('org.acme.int_');
+    expect(toJavaPackageName('com.null.true')).toBe('com.null_.true_');
+  });
+
+  it('should suffix Kotlin hard keywords', () => {
+    expect(toJavaPackageName('com.example.fun')).toBe('com.example.fun_');
+    expect(toJavaPackageName('com.example.object')).toBe('com.example.object_');
+  });
+
+  it('should not suffix words that only contain a keyword', () => {
+    expect(toJavaPackageName('com.newco.interfaces')).toBe('com.newco.interfaces');
+  });
+
+  it('should sanitize the group ID first', () => {
+    expect(toJavaPackageName('Com.My-Company')).toBe('com.my_company');
+    expect(toJavaPackageName('1com.example')).toBe('x1com.example');
+    expect(toJavaPackageName('')).toBe('com.example');
   });
 });
 

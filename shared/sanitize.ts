@@ -33,10 +33,12 @@ export function sanitizeProjectName(name: string): string {
 }
 
 /**
- * Sanitize group ID (Java package naming convention)
- * - Must start with letter
- * - Only letters, numbers, dots allowed
- * - Each segment must start with lowercase letter
+ * Sanitize group ID (Maven/Gradle coordinate)
+ * - Lowercase letters, numbers, hyphens and underscores in dot-separated segments
+ * - Each segment must start with a letter
+ *
+ * Hyphens are valid in coordinates (e.g. com.my-company) but not in Java or
+ * Kotlin package names: derive those with toJavaPackageName().
  */
 export function sanitizeGroupId(groupId: string): string {
   if (!groupId || typeof groupId !== 'string') {
@@ -49,7 +51,7 @@ export function sanitizeGroupId(groupId: string): string {
     .split('.')
     .map((segment) => {
       // Remove invalid characters
-      let clean = segment.replace(/[^a-z0-9]/g, '');
+      let clean = segment.replace(/[^a-z0-9_-]/g, '');
       // Ensure starts with letter
       if (clean && !/^[a-z]/.test(clean)) {
         clean = 'x' + clean;
@@ -142,11 +144,98 @@ export function sanitizeFilePath(inputPath: string): string {
 }
 
 /**
- * Sanitize package path (converts group ID to directory path)
+ * Words that cannot be a Java package segment (keywords and literals), plus
+ * Kotlin's hard keywords, which cannot be one in Kotlin without backticks.
+ */
+const RESERVED_PACKAGE_SEGMENTS = new Set([
+  // Java keywords and literals
+  'abstract',
+  'assert',
+  'boolean',
+  'break',
+  'byte',
+  'case',
+  'catch',
+  'char',
+  'class',
+  'const',
+  'continue',
+  'default',
+  'do',
+  'double',
+  'else',
+  'enum',
+  'extends',
+  'final',
+  'finally',
+  'float',
+  'for',
+  'goto',
+  'if',
+  'implements',
+  'import',
+  'instanceof',
+  'int',
+  'interface',
+  'long',
+  'native',
+  'new',
+  'package',
+  'private',
+  'protected',
+  'public',
+  'return',
+  'short',
+  'static',
+  'strictfp',
+  'super',
+  'switch',
+  'synchronized',
+  'this',
+  'throw',
+  'throws',
+  'transient',
+  'try',
+  'void',
+  'volatile',
+  'while',
+  'true',
+  'false',
+  'null',
+  // Kotlin hard keywords not already listed
+  'as',
+  'fun',
+  'in',
+  'is',
+  'object',
+  'typealias',
+  'typeof',
+  'val',
+  'var',
+  'when',
+]);
+
+/**
+ * Derive a valid Java/Kotlin package name from a group ID, following the
+ * Java Language Specification's naming advice (JLS 6.1): hyphens become
+ * underscores and reserved words get an underscore suffix.
+ * e.g. com.my-company -> com.my_company, com.example.new -> com.example.new_
+ */
+export function toJavaPackageName(groupId: string): string {
+  return sanitizeGroupId(groupId)
+    .split('.')
+    .map((segment) => {
+      const clean = segment.replace(/-/g, '_');
+      return RESERVED_PACKAGE_SEGMENTS.has(clean) ? `${clean}_` : clean;
+    })
+    .join('.');
+}
+
+/**
+ * Sanitize package path (converts group ID to the package's directory path)
  */
 export function sanitizePackagePath(groupId: string): string {
-  const sanitizedGroupId = sanitizeGroupId(groupId);
-  return sanitizedGroupId.replace(/\./g, '/');
+  return toJavaPackageName(groupId).replace(/\./g, '/');
 }
 
 /**

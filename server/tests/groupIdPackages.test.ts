@@ -97,6 +97,13 @@ describe('group IDs with hyphens and reserved words', () => {
           );
         if (!coordinateFile && file.content.includes('my-company'))
           problems.push(`${pack}: ${file.path} references the hyphenated group ID`);
+        // Android's namespace and applicationId are package names, even in build files.
+        if (typeof file.content !== 'string') continue; // binary, e.g. gradle-wrapper.jar
+        for (const [, key, value] of file.content.matchAll(
+          /\b(namespace|applicationId)\s*=?\s*["']([^"']*my[-_]company[^"']*)["']/g
+        )) {
+          if (value !== PACKAGE) problems.push(`${pack}: ${file.path} sets ${key} to ${value}`);
+        }
       }
       if (!declared) problems.push(`${pack}: no package declarations found`);
 

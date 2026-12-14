@@ -40,8 +40,10 @@ export default function ProjectMetadataStep() {
     if (!needsJavaMetadata) return null;
     const groupId = config.groupId?.trim() || '';
     if (!groupId) return null;
-    if (!/^[a-zA-Z][a-zA-Z0-9]*(\.[a-zA-Z][a-zA-Z0-9]*)*$/.test(groupId)) {
-      return 'Must be valid Java package format (e.g., com.example)';
+    // Hyphens and underscores are valid in Maven/Gradle group IDs; the server
+    // derives a valid Java/Kotlin package from them (com.my-company -> com.my_company).
+    if (!/^[a-zA-Z][a-zA-Z0-9_-]*(\.[a-zA-Z][a-zA-Z0-9_-]*)*$/.test(groupId)) {
+      return 'Must be dot-separated words starting with a letter (e.g., com.example or com.my-company)';
     }
     return null;
   })();

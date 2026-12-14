@@ -1,7 +1,7 @@
-package {{groupId}}.pages;
+package {{packageName}}.pages;
 
-import {{groupId}}.utils.Log;
-import {{groupId}}.utils.DesktopActions;
+import {{packageName}}.utils.Log;
+import {{packageName}}.utils.DesktopActions;
 import org.openqa.selenium.By;
 
 /**
@@ -500,7 +500,7 @@ public class NotepadPage extends BasePage {
     public NotepadPage pressEscape() {
         Log.step("Press Escape");
         try {
-            {{groupId}}.core.DriverManager.getDriver()
+            {{packageName}}.core.DriverManager.getDriver()
                 .findElement(textEditor)
                 .sendKeys(org.openqa.selenium.Keys.ESCAPE);
         } catch (Exception e) {

@@ -2,27 +2,45 @@ package {{packageName}}.tests
 
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.filters.LargeTest
+import {{packageName}}.MainActivity
+import {{packageName}}.screens.HomeScreen
+import {{packageName}}.screens.LoginScreen
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import {{packageName}}.MainActivity
-import {{packageName}}.screens.LoginScreen
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
-import androidx.test.espresso.matcher.ViewMatchers.withText
 
 @RunWith(AndroidJUnit4::class)
+@LargeTest
 class LoginTests {
 
     @get:Rule
     val activityRule = ActivityScenarioRule(MainActivity::class.java)
 
     @Test
-    fun validLogin_showsProducts() {
-        val loginScreen = LoginScreen()
-        loginScreen.login("standard_user", "secret_sauce")
+    fun validLogin_showsWelcomeMessage() {
+        LoginScreen()
+            .verifyScreenDisplayed()
+            .loginWith(MainActivity.VALID_USERNAME, MainActivity.VALID_PASSWORD)
 
-        onView(withText("PRODUCTS")).check(matches(isDisplayed()))
+        HomeScreen()
+            .verifyUserLoggedIn()
+            .verifyWelcomeMessage("Welcome, ${MainActivity.VALID_USERNAME}!")
+    }
+
+    @Test
+    fun invalidLogin_showsErrorMessage() {
+        LoginScreen()
+            .loginWith(MainActivity.VALID_USERNAME, "wrong_password")
+            .verifyErrorMessage("Invalid username or password")
+    }
+
+    @Test
+    fun logout_returnsToLoginScreen() {
+        LoginScreen().loginWith(MainActivity.VALID_USERNAME, MainActivity.VALID_PASSWORD)
+
+        HomeScreen().clickLogout()
+
+        LoginScreen().verifyScreenDisplayed()
     }
 }

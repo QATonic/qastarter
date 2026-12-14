@@ -1,66 +1,66 @@
-package {{groupId}}.screens
+package {{packageName}}.screens
 
-import {{groupId}}.R
+import {{packageName}}.R
 
 /**
-* Home screen page object.
-* Provides fluent API for home screen interactions.
-*/
+ * Home screen page object.
+ * Provides fluent API for home screen interactions.
+ */
 class HomeScreen : BaseScreen<HomeScreen>() {
 
-    // View IDs - Update these to match your actual layout
+    // View IDs from app/src/main/res/layout/activity_main.xml - update these to match your app
     private val welcomeMessage = onViewById(R.id.welcome_message)
     private val logoutButton = onViewById(R.id.logout_button)
     private val navigationMenu = onViewById(R.id.navigation_menu)
     private val profileButton = onViewById(R.id.profile_button)
 
     /**
-    * Verify welcome message is displayed.
-    */
+     * Verify welcome message is displayed.
+     */
     fun verifyWelcomeMessage(expectedMessage: String): HomeScreen {
-    return verifyText(welcomeMessage, expectedMessage)
+        return verifyText(welcomeMessage, expectedMessage)
     }
 
     /**
-    * Verify welcome message is displayed (any text).
-    */
+     * Verify welcome message is displayed (any text).
+     */
     fun verifyWelcomeMessageDisplayed(): HomeScreen {
-    return verifyDisplayed(welcomeMessage)
+        return verifyDisplayed(welcomeMessage)
     }
 
     /**
-    * Click logout button.
-    */
+     * Click logout button.
+     */
     fun clickLogout(): HomeScreen {
-    return click(logoutButton)
+        return click(logoutButton)
     }
 
     /**
-    * Verify home screen is displayed.
-    */
+     * Verify home screen is displayed.
+     */
     fun verifyScreenDisplayed(): HomeScreen {
-    return verifyDisplayed(welcomeMessage)
+        return verifyDisplayed(welcomeMessage)
     }
 
     /**
-    * Click on profile button.
-    */
+     * Click on profile button.
+     */
     fun clickProfile(): HomeScreen {
-    return click(profileButton)
+        return click(profileButton)
     }
 
     /**
-    * Open navigation menu.
-    */
+     * Open navigation menu.
+     */
     fun openNavigationMenu(): HomeScreen {
-    return click(navigationMenu)
+        return click(navigationMenu)
     }
 
     /**
-    * Verify user is logged in.
-    */
+     * Verify user is logged in.
+     */
     fun verifyUserLoggedIn(): HomeScreen {
-    verifyDisplayed(welcomeMessage)
-    return verifyDisplayed(logoutButton)
+        verifyDisplayed(welcomeMessage)
+        return verifyDisplayed(logoutButton)
     }
-    }
+}

@@ -7,17 +7,17 @@ id("io.qameta.allure") version "{{string toolVersions.allureGradlePlugin "double
 }
 
 android {
-namespace = "{{string groupId "double" "kts"}}"
+namespace = "{{string packageName "double" "kts"}}"
 compileSdk = 34
 
 defaultConfig {
-applicationId = "{{string groupId "double" "kts"}}"
+applicationId = "{{string packageName "double" "kts"}}"
 minSdk = 24
 targetSdk = 34
 versionCode = 1
 versionName = "1.0"
 
-testInstrumentationRunner = "{{string groupId "double" "kts"}}.runner.CustomTestRunner"
+testInstrumentationRunner = "{{string packageName "double" "kts"}}.runner.CustomTestRunner"
 }
 
 buildTypes {
@@ -42,6 +42,13 @@ jvmTarget = "11"
 testOptions {
 animationsDisabled = true
 unitTests.isReturnDefaultValues = true
+}
+
+packaging {
+resources {
+// The JUnit 5 jars each ship these files; keep them out of the test APK
+excludes += setOf("META-INF/LICENSE.md", "META-INF/LICENSE-notice.md")
+}
 }
 }
 

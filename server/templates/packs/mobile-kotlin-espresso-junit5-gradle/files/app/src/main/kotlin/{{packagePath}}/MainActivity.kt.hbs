@@ -1,0 +1,61 @@
+package {{packageName}}
+
+import android.os.Bundle
+import android.view.View
+import android.widget.Button
+import android.widget.EditText
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+
+/**
+ * Minimal demo app under test for {{comment projectName}}.
+ *
+ * It provides the login and home views the screen objects in androidTest
+ * look up by ID, so the sample tests have something to run against.
+ * Replace it with your real app, or point the screen objects at your own views.
+ */
+class MainActivity : AppCompatActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        val loginContainer = findViewById<View>(R.id.login_container)
+        val homeContainer = findViewById<View>(R.id.home_container)
+        val usernameInput = findViewById<EditText>(R.id.username_input)
+        val passwordInput = findViewById<EditText>(R.id.password_input)
+        val errorMessage = findViewById<TextView>(R.id.error_message)
+        val welcomeMessage = findViewById<TextView>(R.id.welcome_message)
+
+        findViewById<Button>(R.id.login_button).setOnClickListener {
+            val username = usernameInput.text.toString()
+            val password = passwordInput.text.toString()
+            if (username == VALID_USERNAME && password == VALID_PASSWORD) {
+                errorMessage.visibility = View.GONE
+                welcomeMessage.text = getString(R.string.welcome_message, username)
+                loginContainer.visibility = View.GONE
+                homeContainer.visibility = View.VISIBLE
+            } else {
+                errorMessage.setText(R.string.error_invalid_credentials)
+                errorMessage.visibility = View.VISIBLE
+            }
+        }
+
+        findViewById<TextView>(R.id.forgot_password).setOnClickListener {
+            errorMessage.setText(R.string.forgot_password_hint)
+            errorMessage.visibility = View.VISIBLE
+        }
+
+        findViewById<Button>(R.id.logout_button).setOnClickListener {
+            usernameInput.text.clear()
+            passwordInput.text.clear()
+            homeContainer.visibility = View.GONE
+            loginContainer.visibility = View.VISIBLE
+        }
+    }
+
+    companion object {
+        const val VALID_USERNAME = "standard_user"
+        const val VALID_PASSWORD = "secret_sauce"
+    }
+}

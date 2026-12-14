@@ -80,14 +80,20 @@ HomeScreen()
 - `@MediumTest` - Integration tests
 - `@LargeTest` - End-to-end tests
 
-{{#eq reportingTool "allure"}}
+{{#if (eq reportingTool "allure")}}
 ## 📊 Allure Reports
 
+`allure-kotlin-android` writes results on the device, under the app's
+`files/allure-results` directory. Pull them into `app/build/allure-results`
+before you build the report:
+
 ```bash
-./gradlew allureReport
-./gradlew allureServe
+./gradlew connectedDebugAndroidTest
+mkdir -p app/build
+adb exec-out run-as {{groupId}} sh -c 'cd files && tar cf - allure-results' | tar xf - -C app/build
+./gradlew allureReport   # or: ./gradlew allureServe
 ```
-{{/eq}}
+{{/if}}
 
 ## License
 

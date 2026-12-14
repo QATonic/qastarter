@@ -1,7 +1,7 @@
 plugins {
     id 'com.android.application' version '8.1.2'
 {{#if (eq reportingTool "allure")}}
-    id 'io.qameta.allure' version '{{string toolVersions.allure "single" "gradle"}}'
+    id 'io.qameta.allure' version '{{string toolVersions.allureGradlePlugin "single" "gradle"}}'
 {{/if}}
 }
 

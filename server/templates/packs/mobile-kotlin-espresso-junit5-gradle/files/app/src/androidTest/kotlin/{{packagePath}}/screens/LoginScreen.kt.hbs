@@ -1,16 +1,14 @@
-package {{groupId}}.screens
+package {{packageName}}.screens
 
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.matcher.ViewMatchers.withId
-import {{groupId}}.R
+import {{packageName}}.R
 
 /**
-* Login screen page object.
-* Provides fluent API for login interactions.
-*/
+ * Login screen page object.
+ * Provides fluent API for login interactions.
+ */
 class LoginScreen : BaseScreen<LoginScreen>() {
 
-    // View IDs - Update these to match your actual layout
+    // View IDs from app/src/main/res/layout/activity_main.xml - update these to match your app
     private val usernameField = onViewById(R.id.username_input)
     private val passwordField = onViewById(R.id.password_input)
     private val loginButton = onViewById(R.id.login_button)
@@ -18,63 +16,63 @@ class LoginScreen : BaseScreen<LoginScreen>() {
     private val forgotPasswordLink = onViewById(R.id.forgot_password)
 
     /**
-    * Enter username.
-    */
+     * Enter username.
+     */
     fun enterUsername(username: String): LoginScreen {
-    return typeText(usernameField, username)
+        return typeText(usernameField, username)
     }
 
     /**
-    * Enter password.
-    */
+     * Enter password.
+     */
     fun enterPassword(password: String): LoginScreen {
-    return typeText(passwordField, password)
+        return typeText(passwordField, password)
     }
 
     /**
-    * Click the login button.
-    */
+     * Click the login button.
+     */
     fun clickLogin(): LoginScreen {
-    closeKeyboard()
-    return click(loginButton)
+        closeKeyboard()
+        return click(loginButton)
     }
 
     /**
-    * Perform login with credentials.
-    */
+     * Perform login with credentials.
+     */
     fun loginWith(username: String, password: String): LoginScreen {
-    enterUsername(username)
-    enterPassword(password)
-    return clickLogin()
+        enterUsername(username)
+        enterPassword(password)
+        return clickLogin()
     }
 
     /**
-    * Verify error message is displayed.
-    */
+     * Verify error message is displayed.
+     */
     fun verifyErrorMessage(expectedMessage: String): LoginScreen {
-    return verifyText(errorMessage, expectedMessage)
+        return verifyText(errorMessage, expectedMessage)
     }
 
     /**
-    * Verify login button is enabled.
-    */
+     * Verify login button is enabled.
+     */
     fun verifyLoginButtonEnabled(): LoginScreen {
-    return verifyEnabled(loginButton)
+        return verifyEnabled(loginButton)
     }
 
     /**
-    * Click forgot password link.
-    */
+     * Click forgot password link.
+     */
     fun clickForgotPassword(): LoginScreen {
-    return click(forgotPasswordLink)
+        return click(forgotPasswordLink)
     }
 
     /**
-    * Verify login screen is displayed.
-    */
+     * Verify login screen is displayed.
+     */
     fun verifyScreenDisplayed(): LoginScreen {
-    verifyDisplayed(usernameField)
-    verifyDisplayed(passwordField)
-    return verifyDisplayed(loginButton)
+        verifyDisplayed(usernameField)
+        verifyDisplayed(passwordField)
+        return verifyDisplayed(loginButton)
     }
-    }
+}

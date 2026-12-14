@@ -1,4 +1,4 @@
-package {{groupId}}.runner
+package {{packageName}}.runner
 
 import android.app.Application
 import android.content.Context
@@ -9,30 +9,30 @@ import androidx.test.runner.AndroidJUnitRunner
 {{/if}}
 
 /**
-* Custom test runner for {{comment projectName}}.
-* Provides hooks for test setup and teardown.
+ * Custom test runner for {{comment projectName}}.
+ * Provides hooks for test setup and teardown.
 {{#if (eq reportingTool "allure")}}
-* Extends AllureAndroidJUnitRunner so allure-kotlin records every test.
+ * Extends AllureAndroidJUnitRunner so allure-kotlin records every test.
 {{/if}}
-*/
+ */
 {{#if (eq reportingTool "allure")}}
 class CustomTestRunner : AllureAndroidJUnitRunner() {
 {{else}}
 class CustomTestRunner : AndroidJUnitRunner() {
 {{/if}}
 
-override fun newApplication(
-cl: ClassLoader?,
-className: String?,
-context: Context?
-): Application {
-// You can customize the application class here for testing
-return super.newApplication(cl, className, context)
-}
+    override fun newApplication(
+        cl: ClassLoader?,
+        className: String?,
+        context: Context?
+    ): Application {
+        // You can customize the application class here for testing
+        return super.newApplication(cl, className, context)
+    }
 
-override fun onStart() {
-// Clear app data before tests if needed
-// targetContext.deleteDatabase("app.db")
-super.onStart()
-}
+    override fun onStart() {
+        // Clear app data before tests if needed
+        // targetContext.deleteDatabase("app.db")
+        super.onStart()
+    }
 }

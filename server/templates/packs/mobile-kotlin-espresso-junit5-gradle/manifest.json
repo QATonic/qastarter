@@ -114,6 +114,21 @@
       "description": "Android manifest"
     },
     {
+      "path": "app/src/main/kotlin/{{packagePath}}/MainActivity.kt",
+      "isTemplate": true,
+      "description": "Minimal demo activity under test (login and home views)"
+    },
+    {
+      "path": "app/src/main/res/layout/activity_main.xml",
+      "isTemplate": false,
+      "description": "Demo activity layout with the views the screen objects use"
+    },
+    {
+      "path": "app/src/main/res/values/strings.xml",
+      "isTemplate": true,
+      "description": "App string resources"
+    },
+    {
       "path": "app/src/androidTest/kotlin/{{packagePath}}/screens/BaseScreen.kt",
       "isTemplate": true,
       "description": "Base screen class"

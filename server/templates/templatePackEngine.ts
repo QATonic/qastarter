@@ -4,6 +4,7 @@ import { promises as fs } from 'fs';
 import path from 'path';
 import { createHash } from 'crypto';
 import { ProjectConfig } from '@shared/schema';
+import { toJavaPackageName } from '@shared/sanitize';
 import { TemplatePackManifest, TemplateContext, TemplatePackFile, TemplateFile } from './types';
 import { fileURLToPath } from 'url';
 import {
@@ -222,7 +223,10 @@ export class TemplatePackEngine {
         .replace(/[^a-zA-Z0-9._/-]/g, '_'); // Replace unsafe characters
     };
 
+    // groupId is the Maven/Gradle coordinate and may contain hyphens; Java and
+    // Kotlin sources need a valid package name derived from it.
     const groupId = config.groupId || 'com.example';
+    const javaPackage = toJavaPackageName(groupId);
     const artifactId =
       config.artifactId || config.projectName.toLowerCase().replace(/[^a-zA-Z0-9]/g, '-');
 
@@ -289,9 +293,9 @@ export class TemplatePackEngine {
       ...config,
       groupId,
       artifactId,
-      javaPackage: groupId,
-      packageName: groupId, // Alias for templates using {{packageName}}
-      packagePath: sanitizePath(groupId.replace(/\./g, '/')),
+      javaPackage,
+      packageName: javaPackage, // Alias for templates using {{packageName}}
+      packagePath: sanitizePath(javaPackage.replace(/\./g, '/')),
       // C# specific namespaces
       projectNamespace: projectNamespace,
       csharpNamespace: projectNamespace, // Alias for templates using {{csharpNamespace}}

@@ -11,7 +11,7 @@
 
     <!-- Listeners -->
     <listeners>
-        <listener class-name="{{escapeXml groupId}}.listeners.TestListener"/>
+        <listener class-name="{{escapeXml packageName}}.listeners.TestListener"/>
     </listeners>
 
     <!-- Test Groups Definition -->
@@ -34,14 +34,14 @@
             </run>
         </groups>
         <classes>
-            <class name="{{escapeXml groupId}}.tests.CalculatorTests">
+            <class name="{{escapeXml packageName}}.tests.CalculatorTests">
                 <methods>
                     <include name="testBasicAddition"/>
                     <include name="testBasicSubtraction"/>
                     <include name="testClearFunctionality"/>
                 </methods>
             </class>
-            <class name="{{escapeXml groupId}}.tests.NotepadTests">
+            <class name="{{escapeXml packageName}}.tests.NotepadTests">
                 <methods>
                     <include name="testBasicTextTyping"/>
                 </methods>
@@ -59,7 +59,7 @@
             </run>
         </groups>
         <classes>
-            <class name="{{escapeXml groupId}}.tests.CalculatorTests"/>
+            <class name="{{escapeXml packageName}}.tests.CalculatorTests"/>
         </classes>
     </test>
 
@@ -73,7 +73,7 @@
             </run>
         </groups>
         <classes>
-            <class name="{{escapeXml groupId}}.tests.NotepadTests"/>
+            <class name="{{escapeXml packageName}}.tests.NotepadTests"/>
         </classes>
     </test>
 
@@ -88,7 +88,7 @@
             </run>
         </groups>
         <classes>
-            <class name="{{escapeXml groupId}}.tests.WindowsIntegrationTests"/>
+            <class name="{{escapeXml packageName}}.tests.WindowsIntegrationTests"/>
         </classes>
     </test>
 
